@@ -1,0 +1,22 @@
+// @category: effects
+// @expect: runtime-error
+// @error-code: UnhandledEffect
+// @max-steps: 10000
+// @max-ms: 1000
+// Adversarial: effect escaping handler inside a returned closure.
+// Invoking the closure after the handler finishes MUST raise UnhandledEffect.
+
+effect Secret {
+  read() -> Int
+}
+
+fn make_leaker() -> fn() -> Int {
+  handle {
+    fn() => perform Secret.read()
+  } {
+    Secret.read() => resume(42),
+  }
+}
+
+let leaked = make_leaker()
+leaked()

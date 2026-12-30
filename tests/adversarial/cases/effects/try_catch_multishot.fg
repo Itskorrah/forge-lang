@@ -1,0 +1,24 @@
+// @category: effects
+// @expect: ok
+// @expect-stdout: [10, 99]
+// @max-steps: 20000
+// @max-ms: 1000
+// Adversarial: interaction between try/catch (Fail) and multi-shot Choose handler.
+// One branch succeeds normally; the other calls fail() and is caught by try/catch.
+
+effect Choose {
+  flip() -> Bool
+}
+
+let results = handle {
+  try {
+    let pick = perform Choose.flip()
+    if pick { 10 } else { fail("branch failed") }
+  } catch _ => 99
+} {
+  Choose.flip() => resume(true) ++ resume(false),
+  return(v) => [v],
+}
+
+print(results)
+results

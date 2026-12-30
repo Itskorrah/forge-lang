@@ -1,0 +1,22 @@
+// @category: limits
+// @expect: runtime-error
+// @error-code: HeapLimit|StepLimit
+// @max-steps: 100000
+// @max-heap: 3000
+// @max-ms: 1000
+// Adversarial: allocating records and closures in a loop must hit HeapLimit.
+
+type Node = { n: Int, f: fn() -> Int }
+
+fn alloc_loop() -> Int {
+  var xs: List[Node] = []
+  var i = 0
+  while i < 10000 {
+    let cur = i
+    let node = Node { n: cur, f: fn() => cur }
+    xs = xs ++ [node]
+    i = i + 1
+  }
+  i
+}
+alloc_loop()

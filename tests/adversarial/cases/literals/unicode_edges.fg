@@ -1,0 +1,14 @@
+// @category: literals
+// @expect: ok
+// @expect-stdout: π=3 🎉 {lit}
+// @max-steps: 10000
+// @max-ms: 1000
+// Adversarial: unicode strings (supplementary emoji, ZWJ sequences, combining marks,
+// escaped interpolation braces, multilingual text) must lex, format, and run cleanly.
+
+let emoji = "🔥👨‍👩‍👧‍👦"
+let combined = "café"
+let msg = "π={1 + 2} 🎉 \{lit}"
+let ok = emoji == "🔥👨‍👩‍👧‍👦"
+print(msg)
+ok

@@ -1,0 +1,30 @@
+// @category: types
+// @expect: ok
+// @expect-stdout: outer=1,inner=99,after=1,mut=7
+// @max-steps: 10000
+// @max-ms: 1000
+// Adversarial: shadowing tricks — inner `var` shadows outer `let` with different type,
+// inner `let` shadows outer `var`, closure captures outer binding BEFORE later shadow,
+// and block exit restores outer binding.
+
+fn shadow_test() -> String {
+  let x = 1
+  let get_outer = fn() => x
+  let inner = {
+    var x = "hello"
+    x = "world"
+    let x = 99
+    x
+  }
+  var m = 5
+  let _ = {
+    let m = "immutable_shadow"
+    m
+  }
+  m = m + 2
+  "outer={get_outer()},inner={inner},after={x},mut={m}"
+}
+
+let out = shadow_test()
+print(out)
+out

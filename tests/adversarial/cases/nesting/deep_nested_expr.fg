@@ -1,0 +1,12 @@
+// @category: nesting
+// @expect: no-crash
+// @max-steps: 50000
+// @max-depth: 128
+// @max-ms: 1500
+// Adversarial: deeply nested parentheses/blocks/if-expressions in a static file.
+// Must either parse/run cleanly OR fail with a clean depth diagnostic — NEVER throw JS RangeError.
+
+let x = ((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((1))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
+let y = {{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{x}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}
+print(y)
+y

@@ -1,0 +1,28 @@
+// @category: effects
+// @expect: ok
+// @expect-stdout: intercepted:hello|rand=77|clock=999
+// @max-steps: 20000
+// @max-ms: 1000
+// Adversarial: DESIGN_BRIEF §1 guarantees built-in host effects (Console, Random, Clock)
+// are ordinary effects that user handlers can intercept cleanly!
+
+let result = handle {
+  handle {
+    handle {
+      print("hello")
+      let r = perform Random.int(1, 100)
+      let t = perform Clock.now()
+      "rand={r}|clock={t}"
+    } {
+      Clock.now() => resume(999),
+    }
+  } {
+    Random.int(lo, hi) => resume(77),
+  }
+} {
+  Console.print(msg) => "intercepted:{msg}|" ++ resume(()),
+  return(s) => s,
+}
+
+print(result)
+result

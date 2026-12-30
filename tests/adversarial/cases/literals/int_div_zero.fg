@@ -1,0 +1,10 @@
+// @category: literals
+// @expect: runtime-error
+// @error-code: DivisionByZero
+// @max-steps: 5000
+// @max-ms: 1000
+// Adversarial: integer division by zero must produce structured DivisionByZero error.
+
+let z = 2 - 2
+let x = 10 / z
+print(x)

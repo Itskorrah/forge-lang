@@ -1,0 +1,10 @@
+// @category: literals
+// @expect: runtime-error
+// @error-code: IntOverflow
+// @max-steps: 5000
+// @max-ms: 1000
+// Adversarial: Int max safe integer (2^53 - 1) + 1 must raise IntOverflow.
+
+let big = 9007199254740991
+let boom = big + 1
+print(boom)

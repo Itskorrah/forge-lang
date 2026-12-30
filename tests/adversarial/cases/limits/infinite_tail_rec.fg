@@ -1,0 +1,11 @@
+// @category: limits
+// @expect: runtime-error
+// @error-code: StepLimit
+// @max-steps: 5000
+// @max-depth: 32
+// @max-ms: 1000
+// Adversarial: infinite tail recursion MUST reuse frames (TCO) and hit StepLimit,
+// NOT DepthLimit and NOT a host RangeError.
+
+fn forever(n: Int) -> Int = forever(n + 1)
+forever(0)

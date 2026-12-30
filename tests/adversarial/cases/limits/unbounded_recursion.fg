@@ -1,0 +1,11 @@
+// @category: limits
+// @expect: runtime-error
+// @error-code: DepthLimit
+// @max-steps: 50000
+// @max-depth: 64
+// @max-ms: 1000
+// Adversarial: unbounded non-tail recursion must hit FORGE DepthLimit cleanly
+// with a FORGE stack trace, never JS Maximum call stack size exceeded.
+
+fn dive(n: Int) -> Int = 1 + dive(n + 1)
+dive(0)

@@ -1,0 +1,26 @@
+// @category: limits
+// @expect: runtime-error
+// @error-code: StepLimit|HeapLimit|DepthLimit
+// @max-steps: 10000
+// @max-heap: 10000
+// @max-depth: 128
+// @max-ms: 1500
+// Adversarial: multi-shot continuation explosion (2^28 branches via binary Choose)
+// must terminate promptly under StepLimit or HeapLimit without hanging or OOM.
+
+effect Choose {
+  flip() -> Bool
+}
+
+fn branch(n: Int) -> Int {
+  if n <= 0 {
+    1
+  } else {
+    let _ = perform Choose.flip()
+    branch(n - 1)
+  }
+}
+
+handle branch(28) {
+  Choose.flip() => resume(true) + resume(false),
+}

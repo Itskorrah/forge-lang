@@ -1,0 +1,9 @@
+// @category: literals
+// @expect: compile-error|runtime-error
+// @max-steps: 5000
+// @max-ms: 1000
+// Adversarial: huge integer literal (> 2^53) must be rejected cleanly (lexer/checker/compiler
+// diagnostic or IntOverflow), NEVER silently rounded to imprecise IEEE-754 float!
+
+let huge = 999999999999999999999999999999999999999999
+print(huge)

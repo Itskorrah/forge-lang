@@ -1,0 +1,40 @@
+// @category: effects
+// @expect: no-crash
+// @max-steps: 20000
+// @max-ms: 1000
+// Adversarial: escaping `resume` out of a handler by returning it inside a closure,
+// then invoking it AFTER the handler has already exited.
+// Must either execute soundly (re-installing the captured continuation cleanly)
+// OR fail with a structured FORGE runtime error — NEVER corrupt the VM stack or crash JS.
+
+effect Yield {
+  pause(Int) -> Int
+}
+
+type Cont =
+  | Done(Int)
+  | Suspended(Int, fn(Int) -> Cont)
+
+fn producer() -> Int {
+  let a = perform Yield.pause(1)
+  let b = perform Yield.pause(a + 10)
+  b + 100
+}
+
+let step1 = handle producer() {
+  Yield.pause(v) => Suspended(v, fn(x) => resume(x)),
+  return(final) => Done(final),
+}
+
+let result = match step1 {
+  Done(v) => v,
+  Suspended(v1, k1) => match k1(v1 + 5) {
+    Done(v) => v,
+    Suspended(v2, k2) => match k2(v2 + 5) {
+      Done(v) => v,
+      Suspended(v3, _) => v3,
+    },
+  },
+}
+print(result)
+result

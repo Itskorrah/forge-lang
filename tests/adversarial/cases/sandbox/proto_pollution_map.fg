@@ -1,0 +1,19 @@
+// @category: sandbox
+// @expect: ok
+// @expect-stdout: hit=true,miss=true
+// @max-steps: 10000
+// @max-ms: 1000
+// Adversarial: Map with JS Object.prototype keys ("__proto__", "constructor", "toString",
+// "hasOwnProperty") must NEVER collide with JS prototype properties or leak host functions!
+
+let m0 = map_empty()
+let miss = !map_has(m0, "toString") && !map_has(m0, "constructor") && !map_has(m0, "__proto__")
+let m1 = map_insert(m0, "__proto__", 11)
+let m2 = map_insert(m1, "constructor", 22)
+let m3 = map_insert(m2, "toString", 33)
+let hit = match (map_get(m3, "__proto__"), map_get(m3, "constructor"), map_get(m3, "toString")) {
+  (Some(11), Some(22), Some(33)) => true,
+  _ => false,
+}
+print("hit={hit},miss={miss}")
+(hit, miss)

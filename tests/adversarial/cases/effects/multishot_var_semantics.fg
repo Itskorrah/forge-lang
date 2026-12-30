@@ -1,0 +1,46 @@
+// @category: effects
+// @expect: ok
+// @expect-stdout: local=[11, 21]
+// @max-steps: 20000
+// @max-ms: 1000
+// Adversarial: verifies DESIGN_BRIEF §2 multi-shot state semantics:
+// "Each resumption gets its own copy of the captured stack segment
+//  (frame locals are copied; closures' captured var-cells are shared)."
+
+effect Flip {
+  flip() -> Bool
+}
+
+fn test_local_copy() -> List[Int] {
+  handle {
+    var local_x = 1
+    let branch = perform Flip.flip()
+    if branch {
+      local_x = local_x + 10
+    } else {
+      local_x = local_x + 20
+    }
+    local_x
+  } {
+    Flip.flip() => resume(true) ++ resume(false),
+    return(v) => [v],
+  }
+}
+
+fn test_shared_cell() -> List[Int] {
+  handle {
+    var shared = 0
+    let bump = fn() -> Int {
+      shared = shared + 1
+      shared
+    }
+    let _ = perform Flip.flip()
+    bump()
+  } {
+    Flip.flip() => resume(true) ++ resume(false),
+    return(v) => [v],
+  }
+}
+
+print("local={test_local_copy()}")
+print("shared={test_shared_cell()}")

@@ -1,0 +1,10 @@
+// @category: literals
+// @expect: runtime-error
+// @error-code: IntOverflow
+// @max-steps: 5000
+// @max-ms: 1000
+// Adversarial: Int multiplication exceeding 2^53 (10^16) must raise IntOverflow.
+
+let a = 100000000
+let boom = a * a
+print(boom)

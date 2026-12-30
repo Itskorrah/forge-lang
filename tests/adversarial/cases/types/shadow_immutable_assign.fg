@@ -1,0 +1,17 @@
+// @category: types
+// @expect: compile-error
+// @max-steps: 5000
+// @max-ms: 1000
+// Adversarial: shadowing a mutable outer `var` with an immutable inner `let`,
+// then attempting to assign to it — assignment MUST be rejected because the
+// visible binding is immutable!
+
+fn bad_shadow_assign() -> Int {
+  var x = 1
+  {
+    let x = 2
+    x = 3
+  }
+  x
+}
+bad_shadow_assign()

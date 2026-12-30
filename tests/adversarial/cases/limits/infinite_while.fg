@@ -1,0 +1,13 @@
+// @category: limits
+// @expect: runtime-error
+// @error-code: StepLimit
+// @max-steps: 2000
+// @max-ms: 1000
+// Adversarial: tight infinite while loop must terminate cleanly with StepLimit.
+
+fn spin() {
+  while true {
+    ()
+  }
+}
+spin()

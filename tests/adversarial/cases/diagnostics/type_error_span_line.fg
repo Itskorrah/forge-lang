@@ -1,0 +1,12 @@
+// @category: diagnostics
+// @expect: compile-error
+// @expect-span-line: 11
+// @max-ms: 1000
+// Adversarial: type error on line 11 after unicode + multiline block comment
+// must report a diagnostic whose span points accurately to line 11!
+
+/* block comment
+   spanning two lines */
+let greeting = "🔥 hello"
+let bad: Int = "not_an_int"
+bad

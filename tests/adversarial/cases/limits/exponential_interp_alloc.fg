@@ -1,0 +1,19 @@
+// @category: limits
+// @expect: runtime-error
+// @error-code: HeapLimit
+// @max-steps: 50000
+// @max-heap: 4000
+// @max-ms: 1000
+// Adversarial: exponential string growth via string interpolation must also
+// be accounted against maxHeap (cannot bypass ++ accounting!).
+
+fn blow_interp() -> String {
+  var s = "abcdefgh"
+  var i = 0
+  while i < 35 {
+    s = "{s}{s}"
+    i = i + 1
+  }
+  s
+}
+blow_interp()

@@ -1,0 +1,10 @@
+// Repro for F-001 (@frontend): groupingDepth leaks into `{ ... }` blocks nested
+// inside `(...)` or `[...]`, causing a newline-preceded unary `-` to merge as binary subtraction.
+// Expected: Block { stmts: [LetStmt(x = 1)], tail: Unary('-', Ident('x')) }
+// Actual:   Block { stmts: [LetStmt(x = 1 - x)], tail: null }
+
+fn id(v: Int) -> Int = v
+id({
+  let x = 1
+  -x
+})

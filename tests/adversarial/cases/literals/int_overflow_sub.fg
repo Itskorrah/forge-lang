@@ -1,0 +1,10 @@
+// @category: literals
+// @expect: runtime-error
+// @error-code: IntOverflow
+// @max-steps: 5000
+// @max-ms: 1000
+// Adversarial: negative Int safe limit -(2^53 - 1) - 1 must raise IntOverflow.
+
+let neg = -9007199254740991
+let boom = neg - 1
+print(boom)

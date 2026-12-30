@@ -1,0 +1,13 @@
+// @category: literals
+// @expect: no-crash
+// @max-steps: 5000
+// @max-ms: 1000
+// Adversarial: IEEE-754 float edge cases (-0.0, huge overflow, NaN/Inf).
+// Must behave deterministically without crashing or throwing host JS errors.
+
+let neg_zero = -0.0
+let pos_zero = 0.0
+let eq_zero = neg_zero == pos_zero
+let huge = 1e308 * 10.0
+print("eq_zero={eq_zero},huge={huge}")
+eq_zero

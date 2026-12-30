@@ -1,0 +1,20 @@
+// @category: limits
+// @expect: runtime-error
+// @error-code: DepthLimit|StepLimit|HeapLimit
+// @max-steps: 50000
+// @max-depth: 64
+// @max-heap: 20000
+// @max-ms: 1000
+// Adversarial: recursively installing effect handlers must be bounded by DepthLimit/limits.
+
+effect Ping {
+  ping() -> Int
+}
+
+fn stack_handlers(n: Int) -> Int {
+  handle stack_handlers(n + 1) {
+    Ping.ping() => resume(n),
+  }
+}
+
+stack_handlers(0)

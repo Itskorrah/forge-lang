@@ -1,0 +1,12 @@
+// @category: diagnostics
+// @expect: runtime-error
+// @error-code: DivisionByZero
+// @expect-span-line: 10
+// @max-steps: 5000
+// @max-ms: 1000
+// Adversarial: runtime DivisionByZero on line 10 inside nested call must report
+// span line 10 and include a FORGE stack trace with inner/outer frames.
+
+fn inner(a: Int, b: Int) -> Int = a / b
+fn outer(x: Int) -> Int = inner(x, x - x)
+outer(42)

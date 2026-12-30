@@ -1,0 +1,19 @@
+// @category: limits
+// @expect: runtime-error
+// @error-code: HeapLimit
+// @max-steps: 50000
+// @max-heap: 4000
+// @max-ms: 1000
+// Adversarial: exponential list doubling (2^k elements in k iterations)
+// must be caught by HeapLimit before OOMing the host!
+
+fn blow_list() -> List[Int] {
+  var xs = [1, 2, 3, 4]
+  var i = 0
+  while i < 35 {
+    xs = xs ++ xs
+    i = i + 1
+  }
+  xs
+}
+blow_list()

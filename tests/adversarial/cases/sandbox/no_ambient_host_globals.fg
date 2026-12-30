@@ -1,0 +1,11 @@
+// @category: sandbox
+// @expect: compile-error
+// @max-ms: 1000
+// Adversarial: host JS globals (process, globalThis, eval, Function, fetch, require)
+// MUST NOT be reachable from FORGE code.
+
+let a = process
+let b = globalThis
+let c = eval
+let d = fetch
+(a, b, c, d)

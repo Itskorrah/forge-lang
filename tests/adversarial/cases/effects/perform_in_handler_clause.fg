@@ -1,0 +1,26 @@
+// @category: effects
+// @expect: ok
+// @expect-stdout: 115
+// @max-steps: 20000
+// @max-ms: 1000
+// Adversarial: performing the SAME effect from inside a handler clause MUST
+// delegate to the OUTER handler, NOT re-enter the inner handler in an infinite loop!
+
+effect Ask {
+  ask() -> Int
+}
+
+let res = handle {
+  handle {
+    perform Ask.ask() + 5
+  } {
+    Ask.ask() => {
+      let outer = perform Ask.ask()
+      resume(outer + 10)
+    },
+  }
+} {
+  Ask.ask() => resume(100),
+}
+print(res)
+res

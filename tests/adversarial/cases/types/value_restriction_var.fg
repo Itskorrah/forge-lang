@@ -1,0 +1,17 @@
+// @category: types
+// @expect: compile-error
+// @max-steps: 5000
+// @max-ms: 1000
+// Adversarial: classic ML value-restriction hole.
+// A mutable `var` initialized to polymorphic `None` MUST NOT be generalized,
+// otherwise writing Some(42) and reading as Option[String] causes VM type confusion!
+
+fn unsound() -> String {
+  var box = None
+  box = Some(42)
+  match box {
+    Some(s) => s ++ "!",
+    None => "none",
+  }
+}
+unsound()

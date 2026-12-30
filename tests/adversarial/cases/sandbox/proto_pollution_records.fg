@@ -1,0 +1,29 @@
+// @category: sandbox
+// @expect: ok
+// @expect-stdout: ok:1:2:3
+// @max-steps: 10000
+// @max-ms: 1000
+// Adversarial: JS Object.prototype property names as FORGE record fields, variable names,
+// and Map keys MUST NOT pollute host prototypes or confuse internal JS objects!
+
+type Tricky = {
+  __proto__: Int,
+  constructor: Int,
+  toString: Int,
+  valueOf: Int,
+  hasOwnProperty: Int,
+}
+
+let t = Tricky {
+  __proto__: 1,
+  constructor: 2,
+  toString: 3,
+  valueOf: 4,
+  hasOwnProperty: 5,
+}
+let t2 = { t with __proto__: 10 }
+let __proto__ = "safe"
+let constructor = "safe2"
+let msg = "ok:{t.__proto__}:{t.constructor}:{t.toString}"
+print(msg)
+t2.__proto__

@@ -1,0 +1,9 @@
+// @category: types
+// @expect: compile-error
+// @max-steps: 5000
+// @max-ms: 1000
+// Adversarial: infinite type (occurs check). Must produce a clean type error,
+// never infinite recursion / host stack overflow in the HM unifier.
+
+fn omega(x) = x(x)
+omega

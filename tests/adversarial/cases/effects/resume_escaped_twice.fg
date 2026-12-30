@@ -1,0 +1,44 @@
+// @category: effects
+// @expect: no-crash
+// @max-steps: 20000
+// @max-ms: 1000
+// Adversarial: invoking an escaped `resume` closure MULTIPLE times after handler exit,
+// and invoking it inside a DIFFERENT handler for the same effect.
+
+effect Ask {
+  ask() -> Int
+}
+
+type Res =
+  | Val(Int)
+  | Later(fn(Int) -> Res)
+
+fn work() -> Int {
+  let x = perform Ask.ask()
+  let y = perform Ask.ask()
+  x * 10 + y
+}
+
+let escaped = handle work() {
+  Ask.ask() => Later(fn(n) => resume(n)),
+  return(v) => Val(v),
+}
+
+fn finish(r: Res, second: Int) -> Int = match r {
+  Val(v) => v,
+  Later(k) => match k(second) {
+    Val(v) => v,
+    Later(_) => -1,
+  },
+}
+
+let out = match escaped {
+  Val(v) => (v, v),
+  Later(k) => {
+    let r1 = finish(k(2), 3)
+    let r2 = finish(k(4), 5)
+    (r1, r2)
+  },
+}
+print(out)
+out
