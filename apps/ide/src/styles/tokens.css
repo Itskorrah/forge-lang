@@ -1,0 +1,124 @@
+/* FORGE IDE Design Tokens — Precision Instrument / CS Laboratory
+ * Shared by IDE shell and explorer/debugger (`fx-*`) panels.
+ * Dark theme ("Obsidian Bench") is default; light theme ("Lab Paper") via [data-theme="light"].
+ */
+
+:root,
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  /* Surfaces */
+  --bg: #0c0e11;
+  --bg-elevated: #111419;
+  --bg-panel: #161a21;
+  --bg-subtle: #1c222c;
+  --bg-selection: rgba(240, 163, 74, 0.2);
+
+  /* Hairline dividers */
+  --border: #232a35;
+  --border-strong: #343e4e;
+
+  /* Foreground */
+  --fg: #e7ebf1;
+  --fg-muted: #939eae;
+  --fg-dim: #5d677a;
+
+  /* Accents — Forge Amber + Effect Cyan */
+  --accent: #f0a34a;
+  --accent-fg: #0c0e11;
+  --accent-soft: rgba(240, 163, 74, 0.14);
+
+  --effect: #38bdf8;
+  --effect-soft: rgba(56, 189, 248, 0.14);
+
+  /* Semantic states */
+  --ok: #4ade80;
+  --ok-soft: rgba(74, 222, 128, 0.13);
+  --warn: #fbbf24;
+  --warn-soft: rgba(251, 191, 36, 0.14);
+  --error: #f87171;
+  --error-soft: rgba(248, 113, 113, 0.15);
+
+  /* Editor / Inspector cross-highlighting */
+  --hl-cross: rgba(56, 189, 248, 0.22);
+  --hl-exec: rgba(240, 163, 74, 0.18);
+  --bp-color: #ef4444;
+
+  /* Syntax highlighting */
+  --syn-keyword: #e88d67;
+  --syn-effect: #38bdf8;
+  --syn-type: #7dd3fc;
+  --syn-fn: #f0c674;
+  --syn-string: #86efac;
+  --syn-number: #c4b5fd;
+  --syn-bool: #c4b5fd;
+  --syn-comment: #667387;
+  --syn-operator: #f0a34a;
+  --syn-punctuation: #8a95a8;
+  --syn-var: #e7ebf1;
+  --syn-property: #cbd5e1;
+
+  /* Typography */
+  --font-sans: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Geometry */
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+}
+
+[data-theme='light'] {
+  color-scheme: light;
+
+  /* Surfaces ("Lab Paper") */
+  --bg: #f6f5f0;
+  --bg-elevated: #eeece4;
+  --bg-panel: #ffffff;
+  --bg-subtle: #e5e2d8;
+  --bg-selection: rgba(194, 107, 18, 0.18);
+
+  /* Hairline dividers */
+  --border: #d6d2c6;
+  --border-strong: #b6b1a2;
+
+  /* Foreground */
+  --fg: #181c22;
+  --fg-muted: #525b69;
+  --fg-dim: #868f9e;
+
+  /* Accents */
+  --accent: #c26b12;
+  --accent-fg: #ffffff;
+  --accent-soft: rgba(194, 107, 18, 0.12);
+
+  --effect: #0284c7;
+  --effect-soft: rgba(2, 132, 199, 0.12);
+
+  /* Semantic states */
+  --ok: #15803d;
+  --ok-soft: rgba(21, 128, 61, 0.12);
+  --warn: #b45309;
+  --warn-soft: rgba(180, 83, 9, 0.12);
+  --error: #dc2626;
+  --error-soft: rgba(220, 38, 38, 0.12);
+
+  /* Editor / Inspector cross-highlighting */
+  --hl-cross: rgba(2, 132, 199, 0.18);
+  --hl-exec: rgba(194, 107, 18, 0.16);
+  --bp-color: #dc2626;
+
+  /* Syntax highlighting */
+  --syn-keyword: #b94a24;
+  --syn-effect: #0284c7;
+  --syn-type: #0369a1;
+  --syn-fn: #9a580a;
+  --syn-string: #166534;
+  --syn-number: #6d28d9;
+  --syn-bool: #6d28d9;
+  --syn-comment: #76808f;
+  --syn-operator: #c26b12;
+  --syn-punctuation: #5b6472;
+  --syn-var: #181c22;
+  --syn-property: #334155;
+}
