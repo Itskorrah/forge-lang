@@ -196,4 +196,25 @@ describe('formatter: idempotence property test across diverse programs', () => {
       assertRoundTripAndIdempotent(corpus[i]!, `corpus[${i}]`);
     }
   });
+
+  it('preserves semantics and idempotence for blocks inside parens (F-001)', () => {
+    assertRoundTripAndIdempotent('f({\n  let x = 1\n  (-x)\n})', 'F-001 parens');
+    assertRoundTripAndIdempotent('f({\n  let x = 1\n  -x\n})', 'F-001 bare');
+    assertRoundTripAndIdempotent('[{\n  let a = 1\n  -a\n}]', 'F-001 list');
+  });
+
+  it('formats 5000-element left-associative binary, field, call, and else-if chains without stack overflow (F-002)', () => {
+    const chains = [
+      'let x = 1' + ' + 1'.repeat(5000),
+      'let x = a' + '.b'.repeat(5000),
+      'let x = f' + '()'.repeat(5000),
+      'let x = a' + '.b()'.repeat(2500),
+      'let x = if c { 1 }' + ' else if c { 1 }'.repeat(1000) + ' else { 2 }',
+    ];
+    for (const src of chains) {
+      const once = format(src);
+      const twice = format(once);
+      expect(twice).toBe(once);
+    }
+  });
 });

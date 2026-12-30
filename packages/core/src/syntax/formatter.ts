@@ -630,40 +630,17 @@ class Formatter {
       }
       case 'RecordUpdate':
         return this.fmtRecordUpdate(e, level);
-      case 'Field': {
-        const targetStr = this.fmtChild(e.target, 10, false, level, inHeader);
-        return `${targetStr}.${e.name.name}`;
-      }
-      case 'Call': {
-        const calleeStr = this.fmtChild(e.callee, 10, false, level, inHeader);
-        const argsStr = e.args.map((a) => {
-          const pre = this.consumeInlineCommentsBefore(a.span.start, level + 1);
-          return pre + this.fmtExpr(a, level, false);
-        });
-        const single = `${calleeStr}(${argsStr.join(', ')})`;
-        if (!single.includes('\n') && single.length + level * 2 <= MAX_WIDTH) {
-          return single;
-        }
-        // Only break long call args if ≥ 2 args and not just a trailing lambda/block arg.
-        if (e.args.length >= 2 && single.length + level * 2 > MAX_WIDTH && !argsStr.some((s) => s.includes('\n'))) {
-          const multi = argsStr.map((s) => `${this.ind(level + 1)}${s},`).join('\n');
-          return `${calleeStr}(\n${multi}\n${this.ind(level)})`;
-        }
-        return single;
-      }
+      case 'Field':
+      case 'Call':
+        return this.fmtPostfix(e, level, inHeader);
       case 'Unary': {
         const needParen =
           exprPrec(e.operand) < 9 || (e.op === '-' && e.operand.kind === 'Unary' && e.operand.op === '-');
         const inner = this.fmtExpr(e.operand, level, inHeader && !needParen);
         return needParen ? `${e.op}(${inner})` : `${e.op}${inner}`;
       }
-      case 'Binary': {
-        const prec = binaryPrec(e.op);
-        const leftStr = this.fmtChild(e.left, prec, false, level, inHeader);
-        const pre = this.consumeInlineCommentsBefore(e.right.span.start, level + 1);
-        const rightStr = this.fmtChild(e.right, prec, true, level, inHeader);
-        return `${leftStr} ${e.op} ${pre}${rightStr}`;
-      }
+      case 'Binary':
+        return this.fmtBinary(e, level, inHeader);
       case 'Pipe':
         return this.fmtPipe(e, level, inHeader);
       case 'If':
@@ -710,6 +687,82 @@ class Formatter {
     const needParen = isRight ? p <= parentPrec : p < parentPrec;
     const inner = this.fmtExpr(child, level, inHeader && !needParen);
     return needParen ? `(${inner})` : inner;
+  }
+
+  /** Iterative formatter for arbitrarily long Field/Call postfix chains (fixes F-002). */
+  private fmtPostfix(
+    e: Extract<Expr, { kind: 'Field' | 'Call' }>,
+    level: number,
+    inHeader: boolean,
+  ): string {
+    const chain: Extract<Expr, { kind: 'Field' | 'Call' }>[] = [];
+    let cur: Expr = e;
+    while (cur.kind === 'Field' || cur.kind === 'Call') {
+      chain.push(cur);
+      cur = cur.kind === 'Field' ? cur.target : cur.callee;
+    }
+    chain.reverse();
+
+    let acc = this.fmtChild(cur, 10, false, level, inHeader);
+    for (const step of chain) {
+      if (step.kind === 'Field') {
+        acc = `${acc}.${step.name.name}`;
+      } else {
+        const argsStr = step.args.map((a) => {
+          const pre = this.consumeInlineCommentsBefore(a.span.start, level + 1);
+          return pre + this.fmtExpr(a, level, false);
+        });
+        const single = `${acc}(${argsStr.join(', ')})`;
+        if (
+          step.args.length >= 2 &&
+          single.length + level * 2 > MAX_WIDTH &&
+          !argsStr.some((s) => s.includes('\n')) &&
+          !acc.includes('\n')
+        ) {
+          const multi = argsStr.map((s) => `${this.ind(level + 1)}${s},`).join('\n');
+          acc = `${acc}(\n${multi}\n${this.ind(level)})`;
+        } else {
+          acc = single;
+        }
+      }
+    }
+    return acc;
+  }
+
+  /** Iterative formatter for arbitrarily long left-nested Binary chains (fixes F-002). */
+  private fmtBinary(
+    e: Extract<Expr, { kind: 'Binary' }>,
+    level: number,
+    inHeader: boolean,
+  ): string {
+    const steps: { op: BinaryOp; prec: number; right: Expr }[] = [];
+    let cur: Expr = e;
+    while (cur.kind === 'Binary') {
+      steps.push({ op: cur.op, prec: binaryPrec(cur.op), right: cur.right });
+      cur = cur.left;
+    }
+    steps.reverse();
+
+    let accPrec = exprPrec(cur);
+    const firstStep = steps[0]!;
+    const baseNeedParen = accPrec < firstStep.prec;
+    let acc = this.fmtExpr(cur, level, inHeader && !baseNeedParen);
+    if (baseNeedParen) {
+      acc = `(${acc})`;
+      accPrec = 11;
+    }
+
+    for (let i = 0; i < steps.length; i++) {
+      const step = steps[i]!;
+      if (accPrec < step.prec) {
+        acc = `(${acc})`;
+      }
+      const pre = this.consumeInlineCommentsBefore(step.right.span.start, level + 1);
+      const rightStr = this.fmtChild(step.right, step.prec, true, level, inHeader);
+      acc = `${acc} ${step.op} ${pre}${rightStr}`;
+      accPrec = step.prec;
+    }
+    return acc;
   }
 
   private fmtPipe(e: Extract<Expr, { kind: 'Pipe' }>, level: number, inHeader: boolean): string {
@@ -860,18 +913,18 @@ class Formatter {
     return lines.join('\n');
   }
 
+  /** Iterative formatter for `if` / `else if` / `else` chains. */
   private fmtIf(node: If, level: number): string {
-    const cond = this.fmtExpr(node.cond, level, true);
     const hasComments = this.hasCommentsInRange(node.span.start, node.span.end);
-
-    if (!hasComments) {
+    if (!hasComments && node.elseBranch?.kind !== 'If') {
       const snap = this.commentIdx;
+      const cond = this.fmtExpr(node.cond, level, true);
       const thenSingle = this.fmtBlock(node.then, level, true);
       if (!thenSingle.includes('\n')) {
         if (!node.elseBranch) {
           const single = `if ${cond} ${thenSingle}`;
           if (single.length + level * 2 <= MAX_WIDTH) return single;
-        } else if (node.elseBranch.kind === 'Block') {
+        } else {
           const elseSingle = this.fmtBlock(node.elseBranch, level, true);
           const single = `if ${cond} ${thenSingle} else ${elseSingle}`;
           if (!elseSingle.includes('\n') && single.length + level * 2 <= MAX_WIDTH) {
@@ -882,12 +935,18 @@ class Formatter {
       this.commentIdx = snap;
     }
 
-    const thenStr = this.fmtBlock(node.then, level, false);
-    if (!node.elseBranch) return `if ${cond} ${thenStr}`;
-    if (node.elseBranch.kind === 'If') {
-      return `if ${cond} ${thenStr} else ${this.fmtIf(node.elseBranch, level)}`;
+    const parts: string[] = [];
+    let cur: If | Block | null = node;
+    while (cur && cur.kind === 'If') {
+      const cond = this.fmtExpr(cur.cond, level, true);
+      const thenStr = this.fmtBlock(cur.then, level, false);
+      parts.push(`if ${cond} ${thenStr}`);
+      cur = cur.elseBranch;
     }
-    return `if ${cond} ${thenStr} else ${this.fmtBlock(node.elseBranch, level, false)}`;
+    if (cur) {
+      parts.push(this.fmtBlock(cur, level, false));
+    }
+    return parts.join(' else ');
   }
 
   private fmtMatch(m: Match, level: number): string {

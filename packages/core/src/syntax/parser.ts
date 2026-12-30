@@ -297,6 +297,17 @@ class Parser {
     }
   }
 
+  /** Reset groupingDepth inside brace-delimited statement/clause containers (fixes F-001). */
+  private withResetGrouping<T>(fn: () => T): T {
+    const saved = this.groupingDepth;
+    this.groupingDepth = 0;
+    try {
+      return fn();
+    } finally {
+      this.groupingDepth = saved;
+    }
+  }
+
   // -------------------------------------------------------------- module
 
   parseModule(): Module {
@@ -745,7 +756,7 @@ class Parser {
       return { kind: 'Block', id: this.nextId(), span: close ? joinSpans(open.span, close.span) : open.span, stmts: [], tail: null };
     }
     try {
-      return this.finishBlock(open, []);
+      return this.withResetGrouping(() => this.finishBlock(open, []));
     } finally {
       this.leaveDepth();
     }
@@ -760,65 +771,67 @@ class Parser {
       return this.errorNode(open.span);
     }
     try {
-      if (this.at('RBrace')) {
-        const close = this.bump();
-        return { kind: 'Block', id: this.nextId(), span: joinSpans(open.span, close.span), stmts: [], tail: null };
-      }
-
-      // Statements that cannot start a RecordUpdate base expression:
-      if (
-        this.atAny('KwLet', 'KwVar', 'Semi') ||
-        (this.at('KwFn') && this.peek(1).kind !== 'LParen')
-      ) {
-        return this.finishBlock(open, []);
-      }
-
-      const firstExpr = this.parseExpr(0, true);
-
-      // `{ base with field: val, ... }`
-      if (this.eat('KwWith')) {
-        const fields = this.parseFieldInitList(open, 'record update');
-        if (fields.fields.length === 0) {
-          this.error('E0104', 'expected at least one field in record update', open.span);
+      return this.withResetGrouping(() => {
+        if (this.at('RBrace')) {
+          const close = this.bump();
+          return { kind: 'Block', id: this.nextId(), span: joinSpans(open.span, close.span), stmts: [], tail: null };
         }
-        return {
-          kind: 'RecordUpdate',
-          id: this.nextId(),
-          span: joinSpans(open.span, fields.endSpan),
-          base: firstExpr,
-          fields: fields.fields,
-        };
-      }
 
-      // Otherwise it's a Block whose first item is either AssignStmt or ExprStmt/tail.
-      let firstStmt: Stmt;
-      if (this.at('Eq') && !this.cur.hasLeadingNewline) {
-        firstStmt = this.finishAssignStmt(firstExpr);
-      } else {
-        firstStmt = { kind: 'ExprStmt', id: this.nextId(), span: firstExpr.span, expr: firstExpr };
-      }
+        // Statements that cannot start a RecordUpdate base expression:
+        if (
+          this.atAny('KwLet', 'KwVar', 'Semi') ||
+          (this.at('KwFn') && this.peek(1).kind !== 'LParen')
+        ) {
+          return this.finishBlock(open, []);
+        }
 
-      const hadSemi = this.eat('Semi') !== null;
-      if (hadSemi) {
-        while (this.eat('Semi')) {
-          /* skip extra semis */
+        const firstExpr = this.parseExpr(0, true);
+
+        // `{ base with field: val, ... }`
+        if (this.eat('KwWith')) {
+          const fields = this.parseFieldInitList(open, 'record update');
+          if (fields.fields.length === 0) {
+            this.error('E0104', 'expected at least one field in record update', open.span);
+          }
+          return {
+            kind: 'RecordUpdate',
+            id: this.nextId(),
+            span: joinSpans(open.span, fields.endSpan),
+            base: firstExpr,
+            fields: fields.fields,
+          };
+        }
+
+        // Otherwise it's a Block whose first item is either AssignStmt or ExprStmt/tail.
+        let firstStmt: Stmt;
+        if (this.at('Eq') && !this.cur.hasLeadingNewline) {
+          firstStmt = this.finishAssignStmt(firstExpr);
+        } else {
+          firstStmt = { kind: 'ExprStmt', id: this.nextId(), span: firstExpr.span, expr: firstExpr };
+        }
+
+        const hadSemi = this.eat('Semi') !== null;
+        if (hadSemi) {
+          while (this.eat('Semi')) {
+            /* skip extra semis */
+          }
+          return this.finishBlock(open, [firstStmt]);
+        }
+
+        if (this.at('RBrace')) {
+          const close = this.bump();
+          if (firstStmt.kind === 'ExprStmt') {
+            return { kind: 'Block', id: this.nextId(), span: joinSpans(open.span, close.span), stmts: [], tail: firstStmt.expr };
+          }
+          return { kind: 'Block', id: this.nextId(), span: joinSpans(open.span, close.span), stmts: [firstStmt], tail: null };
+        }
+
+        if (!this.at('Eof') && !this.cur.hasLeadingNewline && !itemEndsWithBrace(firstStmt)) {
+          this.error('E0107', `expected newline, \`;\`, or \`}\` in block, found ${tokenLabel(this.cur.kind)}`);
+          this.syncStmt();
         }
         return this.finishBlock(open, [firstStmt]);
-      }
-
-      if (this.at('RBrace')) {
-        const close = this.bump();
-        if (firstStmt.kind === 'ExprStmt') {
-          return { kind: 'Block', id: this.nextId(), span: joinSpans(open.span, close.span), stmts: [], tail: firstStmt.expr };
-        }
-        return { kind: 'Block', id: this.nextId(), span: joinSpans(open.span, close.span), stmts: [firstStmt], tail: null };
-      }
-
-      if (!this.at('Eof') && !this.cur.hasLeadingNewline && !itemEndsWithBrace(firstStmt)) {
-        this.error('E0107', `expected newline, \`;\`, or \`}\` in block, found ${tokenLabel(this.cur.kind)}`);
-        this.syncStmt();
-      }
-      return this.finishBlock(open, [firstStmt]);
+      });
     } finally {
       this.leaveDepth();
     }
@@ -1218,19 +1231,40 @@ class Parser {
   }
 
   private parseIf(): If {
-    const startTok = this.bump(); // `if`
-    const cond = this.parseExpr(0, false);
-    const then = this.parseBlock();
-    let elseBranch: Block | If | null = null;
-    if (this.eat('KwElse')) {
-      if (this.at('KwIf')) {
-        elseBranch = this.parseIf();
-      } else {
-        elseBranch = this.parseBlock();
-      }
+    interface IfPart {
+      startSpan: Span;
+      cond: Expr;
+      then: Block;
     }
-    const endSpan = elseBranch ? elseBranch.span : then.span;
-    return { kind: 'If', id: this.nextId(), span: joinSpans(startTok.span, endSpan), cond, then, elseBranch };
+    const parts: IfPart[] = [];
+    let finalElse: Block | null = null;
+
+    while (true) {
+      const startTok = this.bump(); // `if`
+      const cond = this.parseExpr(0, false);
+      const then = this.parseBlock();
+      parts.push({ startSpan: startTok.span, cond, then });
+      if (this.eat('KwElse')) {
+        if (this.at('KwIf')) continue;
+        finalElse = this.parseBlock();
+      }
+      break;
+    }
+
+    let node: If | Block | null = finalElse;
+    for (let i = parts.length - 1; i >= 0; i--) {
+      const part = parts[i]!;
+      const endSpan: Span = node ? node.span : part.then.span;
+      node = {
+        kind: 'If',
+        id: this.nextId(),
+        span: joinSpans(part.startSpan, endSpan),
+        cond: part.cond,
+        then: part.then,
+        elseBranch: node,
+      };
+    }
+    return node as If;
   }
 
   private parseMatch(): Match {
@@ -1241,44 +1275,46 @@ class Parser {
     let endSpan = scrutinee.span;
 
     if (open) {
-      while (!this.at('RBrace') && !this.at('Eof')) {
-        const before = this.pos;
-        this.eat('Pipe'); // optional leading `|`
-        const pattern = this.parsePattern();
-        let guard: Expr | null = null;
-        if (this.eat('KwIf')) {
-          guard = this.parseExpr(0, true);
-        }
-        if (!this.eat('FatArrow')) {
-          if (this.at('Arrow')) {
-            const arrow = this.bump();
-            this.error('E0107', 'expected `=>` in match arm, found `->`', arrow.span, {
-              hint: 'match arms use `=>`, not `->`',
-            });
-          } else {
-            this.expect('FatArrow', 'in match arm');
+      this.withResetGrouping(() => {
+        while (!this.at('RBrace') && !this.at('Eof')) {
+          const before = this.pos;
+          this.eat('Pipe'); // optional leading `|`
+          const pattern = this.parsePattern();
+          let guard: Expr | null = null;
+          if (this.eat('KwIf')) {
+            guard = this.parseExpr(0, true);
           }
+          if (!this.eat('FatArrow')) {
+            if (this.at('Arrow')) {
+              const arrow = this.bump();
+              this.error('E0107', 'expected `=>` in match arm, found `->`', arrow.span, {
+                hint: 'match arms use `=>`, not `->`',
+              });
+            } else {
+              this.expect('FatArrow', 'in match arm');
+            }
+          }
+          const body = this.parseExpr(0, true);
+          arms.push({
+            kind: 'MatchArm',
+            id: this.nextId(),
+            span: joinSpans(pattern.span, body.span),
+            pattern,
+            guard,
+            body,
+          });
+          if (this.pos === before) {
+            this.bump();
+            continue;
+          }
+          if (this.eat('Comma')) continue;
+          if (this.at('RBrace') || this.at('Eof')) break;
+          if (this.cur.hasLeadingNewline || body.kind === 'Block') continue;
+          this.error('E0107', `expected \`,\` or newline between match arms, found ${tokenLabel(this.cur.kind)}`);
         }
-        const body = this.parseExpr(0, true);
-        arms.push({
-          kind: 'MatchArm',
-          id: this.nextId(),
-          span: joinSpans(pattern.span, body.span),
-          pattern,
-          guard,
-          body,
-        });
-        if (this.pos === before) {
-          this.bump();
-          continue;
-        }
-        if (this.eat('Comma')) continue;
-        if (this.at('RBrace') || this.at('Eof')) break;
-        if (this.cur.hasLeadingNewline || body.kind === 'Block') continue;
-        this.error('E0107', `expected \`,\` or newline between match arms, found ${tokenLabel(this.cur.kind)}`);
-      }
-      const close = this.expectClose('RBrace', 'match expression', open);
-      endSpan = close ? close.span : this.prev().span;
+        const close = this.expectClose('RBrace', 'match expression', open);
+        endSpan = close ? close.span : this.prev().span;
+      });
     }
 
     return { kind: 'Match', id: this.nextId(), span: joinSpans(startTok.span, endSpan), scrutinee, arms };
@@ -1358,80 +1394,82 @@ class Parser {
     let endSpan = body.span;
 
     if (open) {
-      while (!this.at('RBrace') && !this.at('Eof')) {
-        const before = this.pos;
+      this.withResetGrouping(() => {
+        while (!this.at('RBrace') && !this.at('Eof')) {
+          const before = this.pos;
 
-        if (this.at('KwReturn')) {
-          const retTok = this.bump();
-          let param: Param;
-          if (this.at('LParen')) {
-            const pOpen = this.bump();
-            const pname = this.expectName('return parameter name');
-            let ptype: TypeExpr | null = null;
-            if (this.eat('Colon')) ptype = this.parseTypeExpr();
-            this.expectClose('RParen', '`return` clause parameter', pOpen);
-            param = {
-              kind: 'Param',
+          if (this.at('KwReturn')) {
+            const retTok = this.bump();
+            let param: Param;
+            if (this.at('LParen')) {
+              const pOpen = this.bump();
+              const pname = this.expectName('return parameter name');
+              let ptype: TypeExpr | null = null;
+              if (this.eat('Colon')) ptype = this.parseTypeExpr();
+              this.expectClose('RParen', '`return` clause parameter', pOpen);
+              param = {
+                kind: 'Param',
+                id: this.nextId(),
+                span: ptype ? joinSpans(pname.span, ptype.span) : pname.span,
+                name: pname,
+                type: ptype,
+              };
+            } else {
+              const pname = this.expectName('return parameter name');
+              param = { kind: 'Param', id: this.nextId(), span: pname.span, name: pname, type: null };
+            }
+            this.expect('FatArrow', 'in `return` handler clause');
+            const rBody = this.parseExpr(0, true);
+            const rc: ReturnClause = {
+              kind: 'ReturnClause',
               id: this.nextId(),
-              span: ptype ? joinSpans(pname.span, ptype.span) : pname.span,
-              name: pname,
-              type: ptype,
+              span: joinSpans(retTok.span, rBody.span),
+              param,
+              body: rBody,
             };
-          } else {
-            const pname = this.expectName('return parameter name');
-            param = { kind: 'Param', id: this.nextId(), span: pname.span, name: pname, type: null };
+            if (returnClause) {
+              this.error('E0111', 'duplicate `return` clause in `handle` expression', rc.span, {
+                labels: [{ span: returnClause.span, message: 'previous `return` clause here' }],
+              });
+            } else {
+              returnClause = rc;
+            }
+            if (this.eat('Comma')) continue;
+            if (this.at('RBrace') || this.at('Eof')) break;
+            if (this.cur.hasLeadingNewline || rBody.kind === 'Block') continue;
+            this.error('E0107', `expected \`,\` or newline between handler clauses, found ${tokenLabel(this.cur.kind)}`);
+            if (this.pos === before) this.bump();
+            continue;
           }
-          this.expect('FatArrow', 'in `return` handler clause');
-          const rBody = this.parseExpr(0, true);
-          const rc: ReturnClause = {
-            kind: 'ReturnClause',
+
+          const effect = this.expectName('effect name or `return`');
+          this.expect('Dot', 'between effect and operation in handler clause');
+          const op = this.expectName('effect operation name');
+          const params = this.parseParamList('handler clause parameter list');
+          this.expect('FatArrow', 'in handler clause');
+          const cBody = this.parseExpr(0, true);
+          clauses.push({
+            kind: 'HandlerClause',
             id: this.nextId(),
-            span: joinSpans(retTok.span, rBody.span),
-            param,
-            body: rBody,
-          };
-          if (returnClause) {
-            this.error('E0111', 'duplicate `return` clause in `handle` expression', rc.span, {
-              labels: [{ span: returnClause.span, message: 'previous `return` clause here' }],
-            });
-          } else {
-            returnClause = rc;
+            span: joinSpans(effect.span, cBody.span),
+            effect,
+            op,
+            params,
+            body: cBody,
+          });
+
+          if (this.pos === before) {
+            this.bump();
+            continue;
           }
           if (this.eat('Comma')) continue;
           if (this.at('RBrace') || this.at('Eof')) break;
-          if (this.cur.hasLeadingNewline || rBody.kind === 'Block') continue;
+          if (this.cur.hasLeadingNewline || cBody.kind === 'Block') continue;
           this.error('E0107', `expected \`,\` or newline between handler clauses, found ${tokenLabel(this.cur.kind)}`);
-          if (this.pos === before) this.bump();
-          continue;
         }
-
-        const effect = this.expectName('effect name or `return`');
-        this.expect('Dot', 'between effect and operation in handler clause');
-        const op = this.expectName('effect operation name');
-        const params = this.parseParamList('handler clause parameter list');
-        this.expect('FatArrow', 'in handler clause');
-        const cBody = this.parseExpr(0, true);
-        clauses.push({
-          kind: 'HandlerClause',
-          id: this.nextId(),
-          span: joinSpans(effect.span, cBody.span),
-          effect,
-          op,
-          params,
-          body: cBody,
-        });
-
-        if (this.pos === before) {
-          this.bump();
-          continue;
-        }
-        if (this.eat('Comma')) continue;
-        if (this.at('RBrace') || this.at('Eof')) break;
-        if (this.cur.hasLeadingNewline || cBody.kind === 'Block') continue;
-        this.error('E0107', `expected \`,\` or newline between handler clauses, found ${tokenLabel(this.cur.kind)}`);
-      }
-      const close = this.expectClose('RBrace', 'handle expression', open);
-      endSpan = close ? close.span : this.prev().span;
+        const close = this.expectClose('RBrace', 'handle expression', open);
+        endSpan = close ? close.span : this.prev().span;
+      });
     }
 
     return {

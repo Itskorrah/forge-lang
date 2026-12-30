@@ -151,6 +151,35 @@ describe('parser: newline sensitivity', () => {
       expect(b1.tail).toBeNull();
     }
   });
+
+  it('resets groupingDepth inside blocks, match, and handle nested inside () / [] (F-001)', () => {
+    const cases = [
+      'f({\n  let x = 1\n  -x\n})',
+      '({\n  let x = 1\n  -x\n})',
+      '[{\n  let x = 1\n  -x\n}]',
+    ];
+    for (const src of cases) {
+      const expr = parseSingleExpr(src);
+      const blk =
+        expr.kind === 'Call'
+          ? expr.args[0]!
+          : expr.kind === 'ListLit'
+            ? expr.elements[0]!
+            : expr;
+      expect(blk.kind).toBe('Block');
+      if (blk.kind === 'Block') {
+        expect(blk.stmts).toHaveLength(1);
+        expect(blk.tail?.kind).toBe('Unary');
+      }
+    }
+
+    // Match arms with negative literal pattern inside call args:
+    const mCall = parseSingleExpr('f(match n {\n  0 => 1\n  -1 => 2\n  _ => 3\n})');
+    expect(mCall.kind).toBe('Call');
+    if (mCall.kind === 'Call' && mCall.args[0]?.kind === 'Match') {
+      expect(mCall.args[0].arms).toHaveLength(3);
+    }
+  });
 });
 
 describe('parser: every FORGE language construct', () => {
