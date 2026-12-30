@@ -1,0 +1,24 @@
+effect Tick {
+  step(Int) -> Int
+}
+
+fn countdown(n: Int) -> Int {
+  if n == 0 {
+    0
+  } else {
+    let next = perform Tick.step(n)
+    countdown(next)
+  }
+}
+
+fn run_cd() -> Int {
+  var ticks = 0
+  let res = handle countdown(5) {
+    Tick.step(k) => {
+      ticks = ticks + 1
+      resume(k - 1)
+    },
+  }
+  res + ticks
+}
+print(run_cd())

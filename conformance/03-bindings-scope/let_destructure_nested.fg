@@ -1,0 +1,4 @@
+type Box = { id: Int, tags: (String, String) }
+let b = Box { id: 7, tags: ("alpha", "beta") }
+let Box { id, tags: (t1, t2) } = b
+print("{id}:{t1}:{t2}")

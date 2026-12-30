@@ -1,0 +1,11 @@
+fn make_adders() -> List[fn(Int) -> Int] {
+  var fns: List[fn(Int) -> Int] = []
+  for k in [1, 10, 100] {
+    let captured = k
+    fns = push(fns, fn(x) => x + captured)
+  }
+  fns
+}
+
+let results = make_adders() |> map(fn(f) => f(5))
+print(results)

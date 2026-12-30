@@ -1,0 +1,7 @@
+let m: Map[String, Int] = map_empty()
+print(map_size(m))
+print(map_keys(m))
+print(map_values(m))
+let m2 = map_remove(m, "missing")
+print(map_size(m2))
+print(map_get(m2, "missing"))

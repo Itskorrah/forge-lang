@@ -1,0 +1,15 @@
+effect Amb {
+  choose() -> Int
+}
+
+fn call_twice(k: fn(Int) -> List[Int]) -> List[Int] = k(1) ++ k(2)
+
+let res = handle {
+  let a = perform Amb.choose()
+  let b = perform Amb.choose()
+  a * 10 + b
+} {
+  Amb.choose() => call_twice(resume),
+  return(v) => [v],
+}
+print(res)

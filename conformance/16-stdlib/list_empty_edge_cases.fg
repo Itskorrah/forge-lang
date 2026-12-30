@@ -1,0 +1,12 @@
+let empty: List[Int] = []
+print(len(empty))
+print(head(empty))
+print(tail(empty))
+print(take(empty, 5))
+print(drop(empty, 5))
+print(reverse(empty))
+print(sum(empty))
+print(sort(empty))
+let nested_empty: List[List[Int]] = []
+print(concat(nested_empty))
+print(zip(empty, [1, 2]))

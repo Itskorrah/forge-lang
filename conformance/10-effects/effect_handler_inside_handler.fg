@@ -1,0 +1,14 @@
+effect Outer { get_o() -> Int }
+effect Inner { get_i() -> Int }
+
+fn body() -> Int = perform Outer.get_o()
+
+let res = handle body() {
+  Outer.get_o() => {
+    let v = handle (perform Inner.get_i() + 5) {
+      Inner.get_i() => resume(10),
+    }
+    resume(v * 2)
+  },
+}
+print(res)

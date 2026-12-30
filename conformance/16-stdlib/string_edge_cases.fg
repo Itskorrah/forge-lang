@@ -1,0 +1,6 @@
+print(substring("abc", -5, 100))
+print(substring("abc", 2, 1))
+print(trim("\t\n  hi  \n"))
+print(replace("hello", "zzz", "!"))
+print(starts_with("abc", ""))
+print(ends_with("abc", ""))

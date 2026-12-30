@@ -1,0 +1,18 @@
+effect Wrap {
+  mark(String) -> Int
+}
+
+fn work() -> Int {
+  let a = perform Wrap.mark("first")
+  let b = perform Wrap.mark("second")
+  a + b
+}
+
+let out = handle work() {
+  Wrap.mark(tag) => {
+    let rest = resume(10)
+    "[{tag}:{rest}]"
+  },
+  return(v) => show(v),
+}
+print(out)
