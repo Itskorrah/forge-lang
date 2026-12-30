@@ -1,0 +1,18 @@
+effect Abort {
+  stop(String) -> Int
+}
+
+fn work() -> Int {
+  print("before")
+  let x = perform Abort.stop("halted")
+  print("after")
+  x + 1
+}
+
+let r = handle work() {
+  Abort.stop(msg) => {
+    print("caught:{msg}")
+    -1
+  },
+}
+print(r)

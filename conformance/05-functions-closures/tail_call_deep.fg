@@ -1,0 +1,9 @@
+// @max-depth: 64
+fn sum_tail(n: Int, acc: Int) -> Int {
+  if n == 0 {
+    acc
+  } else {
+    sum_tail(n - 1, acc + n)
+  }
+}
+print(sum_tail(5000, 0))

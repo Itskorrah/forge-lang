@@ -1,0 +1,5 @@
+effect Ask {
+  ask(String) -> Int
+}
+let x = perform Ask.ask(123)
+print(x)

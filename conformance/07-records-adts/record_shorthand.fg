@@ -1,0 +1,5 @@
+type Point = { x: Int, y: Int }
+let x = 3
+let y = 4
+let p = Point { x, y }
+print(p)

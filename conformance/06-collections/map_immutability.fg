@@ -1,0 +1,6 @@
+let m1 = map_from_list([("x", 10), ("y", 20)])
+let m2 = map_insert(m1, "x", 99)
+let m3 = map_remove(m1, "y")
+print(m1)
+print(m2)
+print(m3)

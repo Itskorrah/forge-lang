@@ -1,0 +1,10 @@
+fn list_kind(xs: List[Int]) -> String = match xs {
+  [] => "empty",
+  [x] => "one:{x}",
+  [a, b] => "two:{a},{b}",
+  _ => "many",
+}
+print(list_kind([]))
+print(list_kind([7]))
+print(list_kind([1, 2]))
+print(list_kind([1, 2, 3]))

@@ -1,0 +1,10 @@
+effect Scale {
+  factor() -> Int
+}
+
+let res = handle {
+  [1, 2, 3] |> map(fn(x) => x * perform Scale.factor())
+} {
+  Scale.factor() => resume(10),
+}
+print(res)

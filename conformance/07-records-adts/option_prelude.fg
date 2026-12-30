@@ -1,0 +1,8 @@
+let a = Some(10)
+let b: Option[Int] = None
+print(is_some(a))
+print(is_none(b))
+print(unwrap_or(a, 0))
+print(unwrap_or(b, 99))
+print(map_option(a, fn(x) => x * 2))
+print(map_option(b, fn(x) => x * 2))

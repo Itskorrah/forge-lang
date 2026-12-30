@@ -1,0 +1,6 @@
+fn hypotenuse_sq(a: Int, b: Int) -> Int {
+  let a2 = a * a
+  let b2 = b * b
+  a2 + b2
+}
+print(hypotenuse_sq(3, 4))

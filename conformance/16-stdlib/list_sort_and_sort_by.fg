@@ -1,0 +1,4 @@
+print(sort([3, 1, 4, 1, 5, 9, 2]))
+print(sort(["pear", "apple", "banana"]))
+let pairs = [(2, "a"), (1, "b"), (2, "c"), (1, "d")]
+print(sort_by(pairs, fn(p) { let (k, _) = p; k }))

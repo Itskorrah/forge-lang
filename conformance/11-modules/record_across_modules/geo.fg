@@ -1,0 +1,2 @@
+type Point = { x: Int, y: Int }
+fn manhattan(p: Point) -> Int = abs(p.x) + abs(p.y)

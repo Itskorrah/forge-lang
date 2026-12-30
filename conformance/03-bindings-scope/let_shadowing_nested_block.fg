@@ -1,0 +1,11 @@
+let x = 1
+let inner = {
+  let x = 2
+  let y = {
+    let x = 3
+    x
+  }
+  x + y
+}
+print(inner)
+print(x)

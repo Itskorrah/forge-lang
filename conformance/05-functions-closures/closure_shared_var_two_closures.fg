@@ -1,0 +1,10 @@
+fn make_cell(init: Int) -> (fn() -> Int, fn(Int) -> ()) {
+  var v = init
+  let getter = fn() => v
+  let setter = fn(nv: Int) { v = nv }
+  (getter, setter)
+}
+let (get, set) = make_cell(1)
+print(get())
+set(42)
+print(get())

@@ -1,0 +1,7 @@
+fn compose[A, B, C](f: fn(B) -> C, g: fn(A) -> B) -> fn(A) -> C =
+  fn(x) => f(g(x))
+
+let inc = fn(x) => x + 1
+let dbl = fn(x) => x * 2
+let f = compose(dbl, inc)
+print(f(5))

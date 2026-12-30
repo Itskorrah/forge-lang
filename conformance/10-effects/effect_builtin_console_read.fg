@@ -1,0 +1,5 @@
+// @stdin: Alice
+42
+let name = read_line()
+let age = read_line()
+print("Hello {name}, age {age}")

@@ -1,0 +1,9 @@
+fn f() -> () {
+  var i = 10
+  let r = while i < 5 {
+    print("unreachable")
+    i = i + 1
+  }
+  print(r)
+}
+f()

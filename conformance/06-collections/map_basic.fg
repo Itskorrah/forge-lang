@@ -1,0 +1,8 @@
+let m0 = map_empty()
+let m1 = map_insert(m0, "a", 1)
+let m2 = map_insert(m1, "b", 2)
+print(map_size(m2))
+print(map_get(m2, "a"))
+print(map_get(m2, "z"))
+print(map_has(m2, "b"))
+print(map_has(m2, "z"))

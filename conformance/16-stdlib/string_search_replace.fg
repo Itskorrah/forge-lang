@@ -1,0 +1,4 @@
+print(starts_with("forge-lang", "forge"))
+print(ends_with("forge-lang", "lang"))
+print(str_contains("forge-lang", "e-l"))
+print(replace("a-b-c", "-", "/"))

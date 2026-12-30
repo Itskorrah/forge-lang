@@ -1,0 +1,15 @@
+effect Env {
+  read() -> Int
+}
+
+let r = handle {
+  let outer_val = perform Env.read()
+  let inner_val = handle perform Env.read() {
+    Env.read() => resume(99),
+  }
+  let after_val = perform Env.read()
+  (outer_val, inner_val, after_val)
+} {
+  Env.read() => resume(1),
+}
+print(r)

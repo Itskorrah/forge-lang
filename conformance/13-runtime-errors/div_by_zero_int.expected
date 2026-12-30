@@ -1,0 +1,4 @@
+ERROR: runtime
+code: E0501
+kind: DivisionByZero
+line: 1

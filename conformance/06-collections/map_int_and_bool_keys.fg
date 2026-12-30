@@ -1,0 +1,6 @@
+let mi = map_from_list([(3, "three"), (1, "one"), (2, "two")])
+let mb = map_from_list([(true, 1), (false, 0)])
+print(map_keys(mi))
+print(map_get(mi, 2))
+print(map_get(mb, false))
+print(map_get(mb, true))

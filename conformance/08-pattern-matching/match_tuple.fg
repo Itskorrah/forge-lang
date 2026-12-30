@@ -1,0 +1,8 @@
+fn describe(p: (Int, Bool)) -> String = match p {
+  (0, true) => "zero-yes",
+  (n, true) => "yes:{n}",
+  (_, false) => "no",
+}
+print(describe((0, true)))
+print(describe((5, true)))
+print(describe((9, false)))

@@ -1,0 +1,6 @@
+ERROR: runtime
+code: E0509
+kind: Fail
+contains: something broke
+stdout:
+starting

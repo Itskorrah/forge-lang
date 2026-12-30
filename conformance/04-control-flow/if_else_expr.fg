@@ -1,0 +1,6 @@
+fn sign(n: Int) -> String =
+  if n > 0 { "pos" } else { "non-pos" }
+
+print(sign(5))
+print(sign(0))
+print(sign(-3))

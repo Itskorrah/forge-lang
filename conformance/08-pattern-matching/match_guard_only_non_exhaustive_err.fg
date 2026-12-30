@@ -1,0 +1,7 @@
+type Flag = | On | Off
+let f = On
+let x = match f {
+  On if false => 1,
+  Off => 0,
+}
+print(x)

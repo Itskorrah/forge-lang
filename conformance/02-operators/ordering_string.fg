@@ -1,0 +1,4 @@
+print("apple" < "banana")
+print("abc" <= "abc")
+print("zebra" > "ant")
+print("a" >= "b")

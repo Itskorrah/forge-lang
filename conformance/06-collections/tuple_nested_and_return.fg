@@ -1,0 +1,6 @@
+fn divmod(a: Int, b: Int) -> (Int, Int) = (a / b, a % b)
+let (q, r) = divmod(17, 5)
+print(q)
+print(r)
+let quad = (1, "two", 3.0, false)
+print(quad)

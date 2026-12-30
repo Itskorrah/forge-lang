@@ -1,0 +1,6 @@
+let (a, b) = (10, 20)
+let (x, (y, z)) = ("hi", (1, true))
+print(a + b)
+print(x)
+print(y)
+print(z)

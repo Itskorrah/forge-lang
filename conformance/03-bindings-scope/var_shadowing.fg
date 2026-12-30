@@ -1,0 +1,11 @@
+fn test_var_shadow() -> Int {
+  var x = 1
+  let inner = {
+    var x = 10
+    x = x + 5
+    x
+  }
+  print(inner)
+  x
+}
+print(test_var_shadow())

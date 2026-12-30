@@ -1,0 +1,11 @@
+fn make_counter(start: Int) -> fn() -> Int {
+  var c = start
+  fn() {
+    c = c + 1
+    c
+  }
+}
+let next = make_counter(10)
+print(next())
+print(next())
+print(next())

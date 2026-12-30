@@ -1,0 +1,15 @@
+effect Choose {
+  flip() -> Bool
+}
+
+fn pick_pair() -> (Int, Int) {
+  let a = if perform Choose.flip() { 1 } else { 2 }
+  let b = if perform Choose.flip() { 10 } else { 20 }
+  (a, b)
+}
+
+let all = handle pick_pair() {
+  Choose.flip() => resume(true) ++ resume(false),
+  return(v) => [v],
+}
+print(all)

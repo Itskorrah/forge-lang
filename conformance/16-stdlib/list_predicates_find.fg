@@ -1,0 +1,7 @@
+let xs = [2, 4, 6, 8]
+print(any(xs, fn(x) => x > 5))
+print(any(xs, fn(x) => x > 10))
+print(all(xs, fn(x) => x % 2 == 0))
+print(all(xs, fn(x) => x < 6))
+print(find(xs, fn(x) => x > 4))
+print(find(xs, fn(x) => x > 99))

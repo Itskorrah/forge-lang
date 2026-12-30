@@ -1,0 +1,12 @@
+fn desc(n: Int) -> String = match n {
+  -1 => "minus one",
+  0 => "zero",
+  1 => "one",
+  _ => "other",
+}
+print(desc(-1))
+print(desc(0))
+print(desc(1))
+print(desc(42))
+print(match "hi" { "hi" => true, _ => false })
+print(match () { () => "unit" })

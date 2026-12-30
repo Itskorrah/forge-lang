@@ -1,0 +1,8 @@
+// @max-steps: 300
+fn spin() -> () {
+  var i = 0
+  while true {
+    i = i + 1
+  }
+}
+spin()

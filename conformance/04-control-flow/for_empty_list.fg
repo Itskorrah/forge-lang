@@ -1,0 +1,5 @@
+let xs: List[Int] = []
+let r = for x in xs {
+  print(x)
+}
+print(r)

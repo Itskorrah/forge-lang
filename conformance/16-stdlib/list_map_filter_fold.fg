@@ -1,0 +1,6 @@
+let xs = [1, 2, 3, 4, 5]
+print(map(xs, fn(x) => x * 10))
+print(filter(xs, fn(x) => x % 2 == 1))
+print(fold(xs, 0, fn(acc, x) => acc + x))
+print(sum(xs))
+print(flat_map([1, 2, 3], fn(x) => [x, x * 10]))

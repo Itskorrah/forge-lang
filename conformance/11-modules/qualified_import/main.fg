@@ -1,0 +1,6 @@
+use geometry
+
+let c = geometry.Circle(2.0)
+let r = geometry.Rect(3.0, 4.0)
+print(geometry.area(c))
+print(geometry.area(r))

@@ -1,0 +1,18 @@
+effect Choose {
+  flip() -> Bool
+}
+
+fn test_shared() -> (List[Bool], Int) {
+  var visits = 0
+  let bump = fn() { visits = visits + 1 }
+  let outs = handle {
+    let b = perform Choose.flip()
+    bump()
+    b
+  } {
+    Choose.flip() => resume(true) ++ resume(false),
+    return(v) => [v],
+  }
+  (outs, visits)
+}
+print(test_shared())

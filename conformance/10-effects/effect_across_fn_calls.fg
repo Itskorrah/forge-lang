@@ -1,0 +1,18 @@
+effect Log {
+  log(String) -> ()
+}
+
+fn leaf(n: Int) -> Int {
+  perform Log.log("leaf:{n}")
+  n * 2
+}
+
+fn mid(n: Int) -> Int = leaf(n) + 1
+
+let r = handle mid(5) {
+  Log.log(msg) => {
+    print("[LOG] {msg}")
+    resume(())
+  },
+}
+print(r)

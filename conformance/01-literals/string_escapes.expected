@@ -1,0 +1,6 @@
+a
+b
+col1	col2
+quote: "hi"
+slash: \
+brace: {not_interp}

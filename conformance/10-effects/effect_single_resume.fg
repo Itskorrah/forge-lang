@@ -1,0 +1,10 @@
+effect Ask {
+  ask(String) -> Int
+}
+
+fn program() -> Int = perform Ask.ask("n") + 1
+
+let r = handle program() {
+  Ask.ask(prompt) => resume(10),
+}
+print(r)

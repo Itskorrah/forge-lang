@@ -1,0 +1,4 @@
+effect Config {
+  get(String) -> String
+}
+fn greet() -> String = "hi " ++ perform Config.get("user")

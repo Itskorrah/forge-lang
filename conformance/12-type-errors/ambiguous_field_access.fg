@@ -1,0 +1,4 @@
+type A = { x: Int }
+type B = { x: String }
+fn get_x(p) = p.x
+print(get_x(A { x: 1 }))

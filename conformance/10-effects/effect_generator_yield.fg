@@ -1,0 +1,24 @@
+effect Yield {
+  yield(Int) -> ()
+}
+
+fn gen_squares(n: Int) -> () {
+  var i = 1
+  while i <= n {
+    perform Yield.yield(i * i)
+    i = i + 1
+  }
+}
+
+fn collect(body: fn() -> ()) -> List[Int] {
+  var items: List[Int] = []
+  handle body() {
+    Yield.yield(v) => {
+      items = push(items, v)
+      resume(())
+    },
+  }
+  items
+}
+
+print(collect(fn() => gen_squares(5)))

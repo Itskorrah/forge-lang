@@ -1,0 +1,25 @@
+effect State {
+  get() -> Int
+  put(Int) -> ()
+}
+
+fn with_state(init: Int, body: fn() -> Int) -> (Int, Int) {
+  var st = init
+  let res = handle body() {
+    State.get() => resume(st),
+    State.put(v) => {
+      st = v
+      resume(())
+    },
+  }
+  (res, st)
+}
+
+let out = with_state(10, fn() {
+  let a = perform State.get()
+  perform State.put(a + 5)
+  let b = perform State.get()
+  perform State.put(b * 2)
+  a + b
+})
+print(out)

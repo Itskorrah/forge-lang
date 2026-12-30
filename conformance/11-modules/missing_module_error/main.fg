@@ -1,0 +1,2 @@
+use nonexistent
+print(1)

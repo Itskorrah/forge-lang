@@ -1,0 +1,11 @@
+type Point = { x: Int, y: Int }
+let p = Point { x: 3, y: 4 }
+let r1 = match p {
+  Point { x: 0, y } => y,
+  Point { x, y: py } => x * 10 + py,
+}
+let r2 = match p {
+  Point { x, .. } => x,
+}
+print(r1)
+print(r2)

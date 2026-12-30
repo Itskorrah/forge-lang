@@ -1,0 +1,13 @@
+effect A { get_a() -> Int }
+effect B { get_b() -> Int }
+
+fn calc() -> Int = perform A.get_a() + perform B.get_b()
+
+let r = handle {
+  handle calc() {
+    B.get_b() => resume(30),
+  }
+} {
+  A.get_a() => resume(12),
+}
+print(r)

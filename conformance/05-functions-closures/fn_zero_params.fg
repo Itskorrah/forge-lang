@@ -1,0 +1,2 @@
+fn answer() -> Int = 42
+print(answer())

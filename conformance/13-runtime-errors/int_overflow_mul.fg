@@ -1,0 +1,3 @@
+let a = 1000000000
+let boom = a * a
+print(boom)

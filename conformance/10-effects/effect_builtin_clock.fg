@@ -1,0 +1,8 @@
+let t1 = perform Clock.now()
+let t2 = perform Clock.now()
+print(t2 > t1)
+
+let fixed = handle perform Clock.now() {
+  Clock.now() => resume(12345),
+}
+print(fixed)

@@ -1,0 +1,4 @@
+ERROR: runtime
+code: E0503
+kind: UnhandledEffect
+line: 4

@@ -1,0 +1,7 @@
+type Tag = { label: String, weight: Int }
+let data = Some((Tag { label: "ok", weight: 5 }, [10, 20, 30]))
+let res = match data {
+  Some((Tag { label, .. }, [first, ..rest])) => "{label}:{first}:{len(rest)}",
+  _ => "none",
+}
+print(res)

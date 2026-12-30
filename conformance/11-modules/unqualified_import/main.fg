@@ -1,0 +1,4 @@
+use geometry.{area, Circle, Rect}
+
+print(area(Circle(3.0)))
+print(area(Rect(2.0, 5.0)))

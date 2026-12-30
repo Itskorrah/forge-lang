@@ -1,0 +1,7 @@
+// top line comment
+let x = /* inline block */ 10
+/* outer comment
+   /* nested block comment */
+   still in outer comment */
+let y = 32 // trailing comment
+print(x + y)

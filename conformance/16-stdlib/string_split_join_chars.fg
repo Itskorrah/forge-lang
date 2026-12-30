@@ -1,0 +1,5 @@
+print(split("a,b,c", ","))
+print(join(["x", "y", "z"], "::"))
+print(chars("hi!"))
+print(str_len("forge"))
+print(str_len("🚀a"))

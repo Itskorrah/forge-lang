@@ -1,0 +1,11 @@
+type MyList[T] =
+  | Nil
+  | Cons(T, MyList[T])
+
+fn my_len[T](xs: MyList[T]) -> Int = match xs {
+  Nil => 0,
+  Cons(_, rest) => 1 + my_len(rest),
+}
+
+let xs = Cons("a", Cons("b", Cons("c", Nil)))
+print(my_len(xs))

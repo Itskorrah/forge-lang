@@ -1,0 +1,23 @@
+effect High {
+  emit(Int) -> ()
+}
+effect Low {
+  write(String) -> ()
+}
+
+let _ = handle {
+  handle {
+    perform High.emit(1)
+    perform High.emit(2)
+  } {
+    High.emit(n) => {
+      perform Low.write("num={n}")
+      resume(())
+    },
+  }
+} {
+  Low.write(s) => {
+    print(s)
+    resume(())
+  },
+}

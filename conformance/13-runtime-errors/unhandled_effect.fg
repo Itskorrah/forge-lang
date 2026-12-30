@@ -1,0 +1,5 @@
+effect Boom {
+  go() -> Int
+}
+let x = perform Boom.go()
+print(x)

@@ -1,0 +1,1 @@
+fn self_apply(f) = f(f)

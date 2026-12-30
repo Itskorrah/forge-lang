@@ -1,0 +1,2 @@
+let triple = fn(x) => x * 3
+print(7 |> triple)

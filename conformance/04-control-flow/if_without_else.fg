@@ -1,0 +1,4 @@
+let a = if true { print("yes") }
+let b = if false { print("no") }
+print(a)
+print(b)

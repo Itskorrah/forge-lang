@@ -1,0 +1,11 @@
+fn classify(x: Int, y: Int) -> Int {
+  if x > 0 {
+    if y > 0 { 1 } else { 4 }
+  } else {
+    if y > 0 { 2 } else { 3 }
+  }
+}
+print(classify(1, 1))
+print(classify(-1, 1))
+print(classify(-1, -1))
+print(classify(1, -1))

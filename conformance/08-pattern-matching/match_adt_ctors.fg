@@ -1,0 +1,11 @@
+type Expr =
+  | Lit(Int)
+  | Add(Expr, Expr)
+  | Neg(Expr)
+
+fn eval(e: Expr) -> Int = match e {
+  Lit(n) => n,
+  Add(a, b) => eval(a) + eval(b),
+  Neg(x) => -eval(x),
+}
+print(eval(Add(Lit(10), Neg(Lit(3)))))

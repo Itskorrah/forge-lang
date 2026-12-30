@@ -1,0 +1,21 @@
+effect Counter {
+  next() -> Int
+}
+
+fn sum_three() -> Int {
+  let a = perform Counter.next()
+  let b = perform Counter.next()
+  let c = perform Counter.next()
+  a + b + c
+}
+
+fn run_counter() -> Int {
+  var n = 0
+  handle sum_three() {
+    Counter.next() => {
+      n = n + 1
+      resume(n * 10)
+    },
+  }
+}
+print(run_counter())

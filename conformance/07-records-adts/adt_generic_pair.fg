@@ -1,0 +1,8 @@
+type Box[T] = | Wrap(T)
+
+fn unbox[T](b: Box[T]) -> T = match b {
+  Wrap(v) => v,
+}
+
+print(unbox(Wrap(42)))
+print(unbox(Wrap("forge")))

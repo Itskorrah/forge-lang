@@ -1,0 +1,5 @@
+use geo.{Point, manhattan}
+
+let p = Point { x: -3, y: 4 }
+print(manhattan(p))
+print(p.x)

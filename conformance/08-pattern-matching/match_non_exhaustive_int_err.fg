@@ -1,0 +1,6 @@
+let n = 1
+let s = match n {
+  0 => "zero",
+  1 => "one",
+}
+print(s)

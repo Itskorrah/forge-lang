@@ -1,0 +1,19 @@
+fn noisy() -> Int {
+  print("first")
+  print("second")
+  42
+}
+
+fn capture() -> (Int, List[String]) {
+  var lines: List[String] = []
+  let res = handle noisy() {
+    Console.print(s) => {
+      lines = push(lines, s)
+      resume(())
+    },
+  }
+  (res, lines)
+}
+
+let (res, lines) = capture()
+print("captured:{res}:{join(lines, "|")}")

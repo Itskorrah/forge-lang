@@ -1,0 +1,2 @@
+fn sub(a: Int, b: Int) -> Int = a - b
+print((10 |> sub(3)) + (20 |> sub(5)))

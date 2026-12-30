@@ -1,0 +1,6 @@
+let p = (1, "a")
+let t = (true, 2.5, (3, 4))
+let grouped = (42)
+print(p)
+print(t)
+print(grouped)

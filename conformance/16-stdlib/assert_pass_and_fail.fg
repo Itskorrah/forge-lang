@@ -1,0 +1,6 @@
+assert(1 + 1 == 2, "math works")
+let res = try {
+  assert(false, "broken invariant")
+  "ok"
+} catch msg => "failed:{msg}"
+print(res)

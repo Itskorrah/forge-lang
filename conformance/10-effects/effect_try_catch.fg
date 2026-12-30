@@ -1,0 +1,17 @@
+fn safe_div(a: Int, b: Int) -> Int {
+  if b == 0 { fail("zero divisor") } else { a / b }
+}
+
+let ok = try { safe_div(20, 4) } catch msg => -1
+let err = try { safe_div(20, 0) } catch msg => {
+  print("caught:{msg}")
+  -1
+}
+let nested = try {
+  try {
+    fail("inner")
+  } catch m => fail("wrapped:{m}")
+} catch m => m
+print(ok)
+print(err)
+print(nested)

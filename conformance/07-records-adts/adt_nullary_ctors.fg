@@ -1,0 +1,12 @@
+type Color =
+  | Red
+  | Green
+  | Blue
+
+fn hex(c: Color) -> String = match c {
+  Red => "#ff0000",
+  Green => "#00ff00",
+  Blue => "#0000ff",
+}
+print(hex(Red))
+print(hex(Blue))

@@ -1,0 +1,3 @@
+// @max-steps: 400
+fn forever(n: Int) -> Int = forever(n + 1)
+print(forever(0))

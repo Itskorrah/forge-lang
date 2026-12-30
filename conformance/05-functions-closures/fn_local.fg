@@ -1,0 +1,5 @@
+fn outer(n: Int) -> Int {
+  fn inner(k: Int) -> Int = k * 2 + n
+  inner(5) + inner(10)
+}
+print(outer(3))

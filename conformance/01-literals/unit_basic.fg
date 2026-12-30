@@ -1,0 +1,3 @@
+let u: () = ()
+print(u)
+print(())

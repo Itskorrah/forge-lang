@@ -1,0 +1,4 @@
+use lib.math
+
+print(math.square(5))
+print(math.cube(3))

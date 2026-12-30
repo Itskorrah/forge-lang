@@ -1,0 +1,5 @@
+print(parse_int("42"))
+print(parse_int("-17"))
+print(parse_int("nope"))
+print(parse_float("3.5"))
+print(parse_float("bad"))

@@ -1,0 +1,4 @@
+let my_id = fn(x) => x
+print(my_id(42))
+print(my_id("hello"))
+print(my_id(true))

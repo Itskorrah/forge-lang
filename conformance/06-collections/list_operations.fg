@@ -1,0 +1,10 @@
+let xs = [10, 20, 30, 40, 50]
+print(len(xs))
+print(head(xs))
+print(tail(xs))
+print(nth(xs, 2))
+print(nth(xs, 99))
+print(list_get(xs, 0))
+print(take(xs, 3))
+print(drop(xs, 2))
+print(list_slice(xs, 1, 4))

@@ -1,0 +1,4 @@
+print(range(0, 5))
+print(range(5, 5))
+print(range(5, 2))
+print(range(-2, 3))

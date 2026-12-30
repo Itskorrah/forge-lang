@@ -1,0 +1,7 @@
+effect Ask {
+  ask(String) -> Int
+}
+let r = handle perform Ask.ask("hi") {
+  Ask.ask(p) => resume("not an int"),
+}
+print(r)

@@ -1,0 +1,5 @@
+print("a\nb")
+print("col1\tcol2")
+print("quote: \"hi\"")
+print("slash: \\")
+print("brace: \{not_interp}")

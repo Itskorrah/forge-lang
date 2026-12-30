@@ -1,0 +1,10 @@
+fn sum_rec(xs: List[Int]) -> Int = match xs {
+  [] => 0,
+  [h, ..t] => h + sum_rec(t),
+}
+let first_two = match [10, 20, 30, 40] {
+  [a, b, ..] => a + b,
+  _ => 0,
+}
+print(sum_rec([1, 2, 3, 4, 5]))
+print(first_two)

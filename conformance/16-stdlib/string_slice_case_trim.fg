@@ -1,0 +1,4 @@
+print(substring("abcdef", 1, 4))
+print(trim("  hello  "))
+print(upper("Forge"))
+print(lower("FORGE"))

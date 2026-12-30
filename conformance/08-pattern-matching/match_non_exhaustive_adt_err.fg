@@ -1,0 +1,7 @@
+type Traffic = | Red | Yellow | Green
+let c = Red
+let s = match c {
+  Red => "stop",
+  Green => "go",
+}
+print(s)

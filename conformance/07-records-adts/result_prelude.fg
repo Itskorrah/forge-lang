@@ -1,0 +1,6 @@
+let ok: Result[Int, String] = Ok(42)
+let err: Result[Int, String] = Err("bad")
+print(is_ok(ok))
+print(is_err(err))
+print(unwrap_result(ok, 0))
+print(unwrap_result(err, -1))

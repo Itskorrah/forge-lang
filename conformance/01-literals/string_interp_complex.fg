@@ -1,0 +1,7 @@
+let a = 10
+let b = 20
+let flag = true
+let xs = [1, 2]
+print("{a}{b}")
+print("sum={a + b}, flag={flag}, list={xs}")
+print("literal \{a} and value {a}")

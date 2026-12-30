@@ -1,0 +1,6 @@
+fn swap[A, B](p: (A, B)) -> (B, A) {
+  let (a, b) = p
+  (b, a)
+}
+print(swap((1, "one")))
+print(swap((true, 2.5)))

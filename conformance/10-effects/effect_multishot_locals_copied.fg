@@ -1,0 +1,16 @@
+effect Choose {
+  pick() -> Int
+}
+
+fn branch_local() -> Int {
+  var x = 10
+  let d = perform Choose.pick()
+  x = x + d
+  x
+}
+
+let results = handle branch_local() {
+  Choose.pick() => resume(1) ++ resume(2) ++ resume(3),
+  return(v) => [v],
+}
+print(results)

@@ -1,0 +1,9 @@
+type Pt = { x: Int, y: Int }
+print(show("raw"))
+print(["a", "b"])
+print((1, "x"))
+print(Some("hi"))
+print(None)
+print(Pt { x: 1, y: 2 })
+let m = map_from_list([("b", 2), ("a", 1)])
+print(m)

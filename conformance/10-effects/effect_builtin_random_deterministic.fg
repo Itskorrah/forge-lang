@@ -1,0 +1,13 @@
+// @seed: 42
+let a = perform Random.int(1, 100)
+let b = perform Random.int(1, 100)
+print(a >= 1 && a <= 100)
+print(b >= 1 && b <= 100)
+
+// User handler can also mock Random deterministically
+let mocked = handle {
+  perform Random.int(1, 100) + perform Random.int(1, 100)
+} {
+  Random.int(lo, hi) => resume(lo + hi),
+}
+print(mocked)

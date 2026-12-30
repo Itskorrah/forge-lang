@@ -1,0 +1,14 @@
+type Shape =
+  | Circle(Int)
+  | Rect(Int, Int)
+
+fn kind(s: Shape) -> String = match s {
+  Circle(r) if r <= 0 => "invalid",
+  Circle(r) => "circle:{r}",
+  Rect(w, h) if w == h => "square:{w}",
+  Rect(w, h) => "rect:{w}x{h}",
+}
+print(kind(Circle(0)))
+print(kind(Circle(5)))
+print(kind(Rect(4, 4)))
+print(kind(Rect(3, 7)))

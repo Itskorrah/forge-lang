@@ -1,0 +1,11 @@
+// @max-heap: 400
+fn eat_mem() -> List[Int] {
+  var xs: List[Int] = []
+  var i = 0
+  while i < 5000 {
+    xs = push(xs, i)
+    i = i + 1
+  }
+  xs
+}
+print(len(eat_mem()))

@@ -1,0 +1,7 @@
+let double = fn(x) => x * 2
+let fancy = fn(x: Int) -> Int {
+  let t = x + 1
+  t * t
+}
+print(double(21))
+print(fancy(4))

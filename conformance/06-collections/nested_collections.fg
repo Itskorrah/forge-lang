@@ -1,0 +1,5 @@
+let row1 = map_from_list([("scores", [1, 2, 3])])
+let row2 = map_from_list([("scores", [4, 5])])
+let table = [row1, row2]
+let totals = map(table, fn(r) => sum(unwrap_or(map_get(r, "scores"), [])))
+print(totals)

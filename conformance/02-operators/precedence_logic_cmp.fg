@@ -1,0 +1,5 @@
+print(1 < 2 && 3 < 4)
+print(false && true || true)
+print(true || false && false)
+print(!false && true)
+print(1 + 2 == 3 && 4 * 2 != 9)

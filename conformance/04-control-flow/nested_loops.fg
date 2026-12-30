@@ -1,0 +1,12 @@
+fn grid_sum() -> Int {
+  var total = 0
+  for i in [1, 2, 3] {
+    var j = 1
+    while j <= 3 {
+      total = total + i * j
+      j = j + 1
+    }
+  }
+  total
+}
+print(grid_sum())

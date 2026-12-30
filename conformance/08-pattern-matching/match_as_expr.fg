@@ -1,0 +1,2 @@
+let x = 1 + match Some(4) { Some(n) => n * 2, None => 0 }
+print(x)

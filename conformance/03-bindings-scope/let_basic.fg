@@ -1,0 +1,5 @@
+let a = 10
+let b: Int = 20
+let c: String = "ok"
+print(a + b)
+print(c)

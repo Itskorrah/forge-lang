@@ -1,0 +1,11 @@
+type Tree =
+  | Leaf(Int)
+  | Node(Tree, Tree)
+
+fn tree_sum(t: Tree) -> Int = match t {
+  Leaf(n) => n,
+  Node(l, r) => tree_sum(l) + tree_sum(r),
+}
+
+let t = Node(Node(Leaf(1), Leaf(2)), Leaf(3))
+print(tree_sum(t))

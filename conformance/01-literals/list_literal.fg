@@ -1,0 +1,11 @@
+let empty: List[Int] = []
+let nums = [1, 2, 3]
+let trailing = [
+  10,
+  20,
+]
+let nested = [[1, 2], [3]]
+print(empty)
+print(nums)
+print(trailing)
+print(nested)

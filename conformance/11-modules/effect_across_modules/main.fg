@@ -1,0 +1,6 @@
+use eff.{Config, greet}
+
+let msg = handle greet() {
+  Config.get(k) => resume("forge-" ++ k),
+}
+print(msg)
