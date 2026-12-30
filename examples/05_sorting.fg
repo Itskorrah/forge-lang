@@ -1,0 +1,38 @@
+// Pure Functional Merge Sort and Quicksort in FORGE
+
+fn merge(xs: List[Int], ys: List[Int]) -> List[Int] = match (xs, ys) {
+  ([], _) => ys,
+  (_, []) => xs,
+  ([x, ..tx], [y, ..ty]) if x <= y => [x] ++ merge(tx, ys),
+  ([x, ..tx], [y, ..ty]) => [y] ++ merge(xs, ty),
+}
+
+fn merge_sort(xs: List[Int]) -> List[Int] {
+  let n = len(xs)
+  if n <= 1 {
+    xs
+  } else {
+    let mid = n / 2
+    merge(merge_sort(take(xs, mid)), merge_sort(drop(xs, mid)))
+  }
+}
+
+fn quicksort(xs: List[Int]) -> List[Int] = match xs {
+  [] => [],
+  [pivot, ..rest] => {
+    let lo = rest |> filter(fn(x) => x < pivot) |> quicksort
+    let eq = rest |> filter(fn(x) => x == pivot)
+    let hi = rest |> filter(fn(x) => x > pivot) |> quicksort
+    lo ++ [pivot] ++ eq ++ hi
+  },
+}
+
+let sample = [38, 27, 43, 3, 9, 82, 10, 3, 43]
+let ms = merge_sort(sample)
+let qs = quicksort(sample)
+let builtin = sort(sample)
+
+print("input:      {sample}")
+print("merge_sort: {ms}")
+print("quicksort:  {qs}")
+print("all agree:  {ms == qs && qs == builtin}")

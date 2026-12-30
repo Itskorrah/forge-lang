@@ -1,0 +1,12 @@
+// Benchmark 03: Naive recursive Fibonacci (call-frame & recursion benchmark)
+// @max-steps: 5000000
+
+fn fib(n: Int) -> Int {
+  if n <= 1 {
+    n
+  } else {
+    fib(n - 1) + fib(n - 2)
+  }
+}
+
+print(fib(20))

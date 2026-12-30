@@ -1,0 +1,93 @@
+// A Mini Functional Language Interpreter written IN FORGE!
+// Supports Int/Bool literals, arithmetic, let-bindings, if/else, lambdas, and closures.
+// Runtime evaluation errors are modeled as an algebraic EvalErr effect.
+
+type Expr =
+  | EInt(Int)
+  | EBool(Bool)
+  | EVar(String)
+  | EAdd(Expr, Expr)
+  | EMul(Expr, Expr)
+  | EEq(Expr, Expr)
+  | EIf(Expr, Expr, Expr)
+  | ELet(String, Expr, Expr)
+  | ELam(String, Expr)
+  | EApp(Expr, Expr)
+
+type Val =
+  | VInt(Int)
+  | VBool(Bool)
+  | VClos(String, Expr, List[(String, Val)])
+
+effect EvalErr {
+  raise[T](String) -> T
+}
+
+fn env_lookup(env: List[(String, Val)], name: String) -> Val = match env {
+  [] => perform EvalErr.raise("unbound variable '{name}'"),
+  [(k, v), ..rest] => if k == name { v } else { env_lookup(rest, name) },
+}
+
+fn expect_int(v: Val) -> Int = match v {
+  VInt(n) => n,
+  _ => perform EvalErr.raise("expected Int value"),
+}
+
+fn expect_bool(v: Val) -> Bool = match v {
+  VBool(b) => b,
+  _ => perform EvalErr.raise("expected Bool value"),
+}
+
+fn eval(expr: Expr, env: List[(String, Val)]) -> Val = match expr {
+  EInt(n) => VInt(n),
+  EBool(b) => VBool(b),
+  EVar(x) => env_lookup(env, x),
+  EAdd(a, b) => VInt(expect_int(eval(a, env)) + expect_int(eval(b, env))),
+  EMul(a, b) => VInt(expect_int(eval(a, env)) * expect_int(eval(b, env))),
+  EEq(a, b) => VBool(expect_int(eval(a, env)) == expect_int(eval(b, env))),
+  EIf(c, t, e) => if expect_bool(eval(c, env)) { eval(t, env) } else { eval(e, env) },
+  ELet(x, rhs, body) => {
+    let v = eval(rhs, env)
+    eval(body, [(x, v)] ++ env)
+  },
+  ELam(param, body) => VClos(param, body, env),
+  EApp(fn_expr, arg_expr) => {
+    let fv = eval(fn_expr, env)
+    let av = eval(arg_expr, env)
+    match fv {
+      VClos(param, body, cenv) => eval(body, [(param, av)] ++ cenv),
+      _ => perform EvalErr.raise("attempted to call a non-function"),
+    }
+  },
+}
+
+fn run_expr(e: Expr) -> String = handle {
+  match eval(e, []) {
+    VInt(n) => "Int({n})",
+    VBool(b) => "Bool({b})",
+    VClos(p, _, _) => "<closure {p}>",
+  }
+} {
+  EvalErr.raise(msg) => "EvalError: {msg}",
+}
+
+// Program 1: let make_adder = \n -> \x -> n + x in make_adder(10)(32)
+let prog1 = ELet(
+  "make_adder",
+  ELam("n", ELam("x", EAdd(EVar("n"), EVar("x")))),
+  EApp(EApp(EVar("make_adder"), EInt(10)), EInt(32)),
+)
+
+// Program 2: let x = 6 in if x == 6 then x * 7 else 0
+let prog2 = ELet(
+  "x",
+  EInt(6),
+  EIf(EEq(EVar("x"), EInt(6)), EMul(EVar("x"), EInt(7)), EInt(0)),
+)
+
+// Program 3: unbound variable error
+let prog3 = EAdd(EInt(1), EVar("missing"))
+
+print("prog1 => {run_expr(prog1)}")
+print("prog2 => {run_expr(prog2)}")
+print("prog3 => {run_expr(prog3)}")

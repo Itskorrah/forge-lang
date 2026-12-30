@@ -1,0 +1,6 @@
+scores:    [88, 95, 72, 91, 84]
+top three: [95, 91, 88]
+max score: 95
+before: {"apples": 3, "bananas": 5}
+after:  {"apples": 3, "bananas": 5, "cherries": 8}
+keys:   ["apples", "bananas", "cherries"]

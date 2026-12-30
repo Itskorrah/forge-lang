@@ -1,0 +1,6 @@
+double_then_inc(10) = 21
+after +25: 125
+after +17: 142
+final read: 142
+fib(30) = 832040
+gcd(1071, 462) = 21

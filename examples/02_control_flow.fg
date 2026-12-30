@@ -1,0 +1,25 @@
+// Control Flow: expression-oriented if/else, match with guards, while & for loops
+
+fn fizzbuzz(n: Int) -> String = match (n % 3, n % 5) {
+  (0, 0) => "FizzBuzz",
+  (0, _) => "Fizz",
+  (_, 0) => "Buzz",
+  _ => show(n),
+}
+
+let fb = range(1, 16) |> map(fizzbuzz) |> join(", ")
+print(fb)
+
+fn collatz_steps(start: Int) -> Int {
+  var n = start
+  var steps = 0
+  while n != 1 {
+    n = if n % 2 == 0 { n / 2 } else { 3 * n + 1 }
+    steps = steps + 1
+  }
+  steps
+}
+
+for seed in [1, 6, 7, 27] {
+  print("collatz({seed}) = {collatz_steps(seed)} steps")
+}

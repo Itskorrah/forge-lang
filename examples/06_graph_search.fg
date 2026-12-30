@@ -1,0 +1,60 @@
+// Graph Search: BFS shortest path and DFS traversal on Map[String, List[String]]
+
+let graph = map_from_list([
+  ("A", ["B", "C"]),
+  ("B", ["D", "E"]),
+  ("C", ["F"]),
+  ("D", []),
+  ("E", ["F"]),
+  ("F", []),
+])
+
+fn neighbors(g: Map[String, List[String]], node: String) -> List[String] =
+  unwrap_or(map_get(g, node), [])
+
+fn bfs_shortest_path(g: Map[String, List[String]], start: String, goal: String) -> Option[List[String]] {
+  var queue = [[start]]
+  var visited = map_insert(map_empty(), start, true)
+  var answer: Option[List[String]] = None
+
+  while len(queue) > 0 && is_none(answer) {
+    let path = list_get(queue, 0)
+    queue = tail(queue)
+    let cur = list_get(path, len(path) - 1)
+    if cur == goal {
+      answer = Some(path)
+    } else {
+      for nxt in neighbors(g, cur) {
+        if !map_has(visited, nxt) {
+          visited = map_insert(visited, nxt, true)
+          queue = push(queue, push(path, nxt))
+        }
+      }
+    }
+  }
+  answer
+}
+
+fn dfs_order(g: Map[String, List[String]], start: String) -> List[String] {
+  var visited: Map[String, Bool] = map_empty()
+  var order: List[String] = []
+
+  fn visit(node: String) -> () {
+    if !map_has(visited, node) {
+      visited = map_insert(visited, node, true)
+      order = push(order, node)
+      for nxt in neighbors(g, node) {
+        visit(nxt)
+      }
+    }
+  }
+
+  visit(start)
+  order
+}
+
+let path = bfs_shortest_path(graph, "A", "F")
+let dfs = dfs_order(graph, "A")
+print("BFS A -> F: {path}")
+print("DFS from A: {join(dfs, " -> ")}")
+print("BFS D -> F: {bfs_shortest_path(graph, "D", "F")}")

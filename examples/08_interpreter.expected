@@ -1,0 +1,3 @@
+prog1 => Int(42)
+prog2 => Int(42)
+prog3 => EvalError: unbound variable 'missing'

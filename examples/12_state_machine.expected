@@ -1,0 +1,7 @@
+1. insert 50c -> Credit(50)
+2. insufficient funds for espresso (need 125c, have 50c)
+3. insert 100c -> Credit(150)
+4. dispense espresso, change 25c
+5. new session: insert 25c -> Credit(25)
+6. refund 25c -> Idle
+Final state: Idle

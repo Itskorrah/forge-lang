@@ -1,0 +1,17 @@
+// Benchmark 07: High-frequency function calls, closures, and tail calls
+// @max-steps: 5000000
+
+fn step_fn(a: Int, b: Int) -> Int = (a * 3 + b + 1) % 1000003
+
+fn make_mixer(k: Int) -> fn(Int) -> Int = fn(x) => step_fn(x, k)
+
+fn tail_loop(n: Int, acc: Int, mix: fn(Int) -> Int) -> Int {
+  if n == 0 {
+    acc
+  } else {
+    tail_loop(n - 1, mix(acc), mix)
+  }
+}
+
+let mix = make_mixer(17)
+print(tail_loop(10000, 1, mix))

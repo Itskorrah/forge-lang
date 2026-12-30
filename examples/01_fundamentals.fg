@@ -1,0 +1,22 @@
+// FORGE Fundamentals: bindings, types, string interpolation, records, and pipelines
+
+let language = "FORGE"
+let version: Int = 1
+let pi: Float = 3.14159
+
+type Vec2 = { x: Float, y: Float }
+
+fn magnitude_sq(v: Vec2) -> Float = v.x * v.x + v.y * v.y
+
+let origin = Vec2 { x: 0.0, y: 0.0 }
+let p = { origin with x: 3.0, y: 4.0 }
+
+print("Welcome to {language} v{version}!")
+print("Point: {p}, |p|^2 = {magnitude_sq(p)}, pi ~= {pi}")
+
+let total = [1, 2, 3, 4, 5]
+  |> map(fn(n) => n * n)
+  |> filter(fn(n) => n > 5)
+  |> sum
+
+print("Sum of squares > 5: {total}")

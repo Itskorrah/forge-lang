@@ -1,0 +1,4 @@
+fail-fast (bad):   Err("username too short")
+collect-all (bad): Err(["username too short", "must be at least 13", "email missing '@'"])
+collect-all (good): Ok("accepted:ada")
+recovered from: disk full

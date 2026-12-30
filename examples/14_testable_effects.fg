@@ -1,0 +1,46 @@
+// "Effects are visible": Testing side-effectful code without mocks or DI frameworks!
+// The exact same function uses Console, Random, and Clock.
+// In production, the host handles them; in tests, a handler intercepts all three.
+
+fn run_quest(hero: String) -> Int {
+  let start_t = perform Clock.now()
+  let roll1 = perform Random.int(1, 20)
+  let roll2 = perform Random.int(1, 20)
+  let score = roll1 + roll2
+  let end_t = perform Clock.now()
+  print("{hero} rolled {roll1} + {roll2} = {score} (dt={end_t - start_t}ms)")
+  score
+}
+
+// Run under a pure, deterministic test harness handler!
+fn test_quest() -> () {
+  var rolls = [18, 15]
+  var clock = 1000
+  var captured: List[String] = []
+
+  let score = handle {
+    run_quest("Lyra")
+  } {
+    Random.int(_, _) => {
+      let next = list_get(rolls, 0)
+      rolls = tail(rolls)
+      resume(next)
+    },
+    Clock.now() => {
+      let t = clock
+      clock = clock + 50
+      resume(t)
+    },
+    Console.print(line) => {
+      captured = push(captured, line)
+      resume(())
+    },
+  }
+
+  assert(score == 33, "expected deterministic score 33")
+  assert(len(captured) == 1, "expected 1 printed line")
+  print("TEST PASSED! score={score}")
+  print("CAPTURED: {list_get(captured, 0)}")
+}
+
+test_quest()

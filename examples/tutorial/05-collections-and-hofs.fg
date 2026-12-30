@@ -1,0 +1,25 @@
+// ============================================================================
+// Tutorial 05: Immutable Lists, Persistent Maps, and Higher-Order Functions
+// ============================================================================
+// Lists and Maps in FORGE are immutable: operations return updated copies,
+// leaving earlier values intact. Maps always iterate in deterministic key order.
+
+let scores = [88, 95, 72, 91, 84]
+let top_three = scores
+  |> sort
+  |> reverse
+  |> take(3)
+
+print("scores:    {scores}")
+print("top three: {top_three}")
+
+// Fold combines a list into a single summary value.
+let max_score = fold(scores, 0, fn(best, x) => max(best, x))
+print("max score: {max_score}")
+
+// Persistent Map[K, V]
+let inv0 = map_from_list([("apples", 3), ("bananas", 5)])
+let inv1 = map_insert(inv0, "cherries", 8)
+print("before: {inv0}")
+print("after:  {inv1}")
+print("keys:   {map_keys(inv1)}")

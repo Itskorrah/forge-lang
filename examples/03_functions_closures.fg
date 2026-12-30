@@ -1,0 +1,37 @@
+// Functions, Closures, Let-Polymorphism, and Tail Recursion
+
+fn compose[A, B, C](f: fn(B) -> C, g: fn(A) -> B) -> fn(A) -> C =
+  fn(x) => f(g(x))
+
+let inc = fn(x) => x + 1
+let double = fn(x) => x * 2
+let double_then_inc = compose(inc, double)
+print("double_then_inc(10) = {double_then_inc(10)}")
+
+// Closures can share a local mutable var cell
+fn make_accumulator(start: Int) -> (fn(Int) -> Int, fn() -> Int) {
+  var total = start
+  let add_to = fn(delta: Int) -> Int {
+    total = total + delta
+    total
+  }
+  let read = fn() -> Int => total
+  (add_to, read)
+}
+
+let (add_to, read) = make_accumulator(100)
+print("after +25: {add_to(25)}")
+print("after +17: {add_to(17)}")
+print("final read: {read()}")
+
+// Tail-recursive Fibonacci and GCD
+fn fib_tail(n: Int, a: Int, b: Int) -> Int {
+  if n == 0 { a } else { fib_tail(n - 1, b, a + b) }
+}
+
+fn gcd(a: Int, b: Int) -> Int {
+  if b == 0 { a } else { gcd(b, a % b) }
+}
+
+print("fib(30) = {fib_tail(30, 0, 1)}")
+print("gcd(1071, 462) = {gcd(1071, 462)}")

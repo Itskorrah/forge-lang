@@ -1,0 +1,30 @@
+// ============================================================================
+// Tutorial 01: Hello FORGE — Values, Bindings, and String Interpolation
+// ============================================================================
+// Welcome to FORGE! ("Shape data. Handle effects. See everything.")
+//
+// In FORGE, values are immutable by default. You bind them with `let`.
+// Types are inferred automatically via Hindley-Milner type inference,
+// though you can always add explicit annotations like `: Int`.
+
+let greeting = "Hello"
+let target: String = "FORGE"
+let answer = 6 * 7
+
+// Strings support interpolation with `{expr}` (escape a literal brace with `\{`).
+print("{greeting}, {target}!")
+print("The answer is {answer}, and 2 + 2 = {2 + 2}.")
+
+// Primitive types: Int, Float, Bool, String, and Unit `()`.
+let pi = 3.14159
+let ready = true
+print("pi={pi}, ready={ready}, unit={()}")
+
+// Local mutable state uses `var` inside blocks/functions when genuinely helpful.
+fn count_up() -> Int {
+  var total = 0
+  total = total + 10
+  total = total + 32
+  total
+}
+print("counted: {count_up()}")

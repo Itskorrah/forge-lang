@@ -1,0 +1,42 @@
+// ============================================================================
+// Tutorial 08: Multi-Shot Continuations & Backtracking Search
+// ============================================================================
+// The superpower of FORGE's handlers: you can call `resume` ZERO times (abort),
+// ONCE (normal reply), or MULTIPLE TIMES (fork the computation)!
+//
+// Each resumption gets its own snapshot of the suspended stack frames.
+// Here we find every Pythagorean triple (a, b, c) with 1 <= a < b < c <= 15
+// without writing a single nested loop!
+
+effect Choice {
+  choose(List[Int]) -> Int
+  fail_branch[T]() -> T
+}
+
+fn find_triple() -> (Int, Int, Int) {
+  let a = perform Choice.choose(range(1, 16))
+  let b = perform Choice.choose(range(a + 1, 16))
+  let c = perform Choice.choose(range(b + 1, 16))
+  if a * a + b * b == c * c {
+    (a, b, c)
+  } else {
+    perform Choice.fail_branch()
+  }
+}
+
+let triples = handle find_triple() {
+  Choice.choose(options) => {
+    var found: List[(Int, Int, Int)] = []
+    for x in options {
+      found = found ++ resume(x)
+    }
+    found
+  },
+  Choice.fail_branch() => [],
+  return(t) => [t],
+}
+
+print("Pythagorean triples up to 15:")
+for t in triples {
+  print("  {t}")
+}

@@ -1,0 +1,24 @@
+// Benchmark 02: Tight nested loops (counting primes up to 600)
+// @max-steps: 5000000
+
+fn count_primes(limit: Int) -> Int {
+  var count = 0
+  var n = 2
+  while n <= limit {
+    var d = 2
+    var prime = true
+    while d * d <= n && prime {
+      if n % d == 0 {
+        prime = false
+      }
+      d = d + 1
+    }
+    if prime {
+      count = count + 1
+    }
+    n = n + 1
+  }
+  count
+}
+
+print(count_primes(600))

@@ -1,0 +1,46 @@
+// ============================================================================
+// Tutorial 07: Building State and Generators Out of Handlers
+// ============================================================================
+// Algebraic effects are general enough to express mutable state, logging,
+// exceptions, and generators — all as ordinary user-space FORGE code!
+
+effect State {
+  get() -> Int
+  put(Int) -> ()
+}
+
+effect Emit {
+  emit(String) -> ()
+}
+
+// Pure business logic — only declares what operations it performs
+fn counter_story() -> Int {
+  let a = perform State.get()
+  perform Emit.emit("started at {a}")
+  perform State.put(a + 10)
+  let b = perform State.get()
+  perform Emit.emit("bumped to {b}")
+  b * 2
+}
+
+// Compose two handlers: inner handles State, outer collects Emit logs!
+fn run_story(initial: Int) -> (Int, List[String]) {
+  var log_items: List[String] = []
+  var st = initial
+  let final_val = handle {
+    handle counter_story() {
+      State.get() => resume(st),
+      State.put(v) => { st = v; resume(()) },
+    }
+  } {
+    Emit.emit(msg) => {
+      log_items = push(log_items, msg)
+      resume(())
+    },
+  }
+  (final_val, log_items)
+}
+
+let (val, logs) = run_story(5)
+print("result: {val}")
+print("logs:   {logs}")

@@ -1,0 +1,219 @@
+// Recursive-Descent JSON-like Parser powered by Algebraic Effects!
+// Uses a Cursor effect for stateful character reading and ParseErr for clean aborting.
+
+type Json =
+  | JNull
+  | JBool(Bool)
+  | JInt(Int)
+  | JStr(String)
+  | JArr(List[Json])
+  | JObj(List[(String, Json)])
+
+effect Cursor {
+  peek() -> Option[String]
+  bump() -> ()
+  pos() -> Int
+}
+
+effect ParseErr {
+  err[T](String) -> T
+}
+
+fn skip_ws() -> () {
+  var done = false
+  while !done {
+    match perform Cursor.peek() {
+      Some(c) if c == " " || c == "\n" || c == "\t" => perform Cursor.bump(),
+      _ => { done = true },
+    }
+  }
+}
+
+fn expect_char(ch: String) -> () {
+  skip_ws()
+  match perform Cursor.peek() {
+    Some(c) if c == ch => perform Cursor.bump(),
+    Some(c) => perform ParseErr.err("expected '{ch}', found '{c}' at {perform Cursor.pos()}"),
+    None => perform ParseErr.err("expected '{ch}', found EOF"),
+  }
+}
+
+fn is_digit(c: String) -> Bool = c >= "0" && c <= "9"
+
+fn parse_string() -> String {
+  expect_char("\"")
+  var buf = ""
+  var closed = false
+  while !closed {
+    match perform Cursor.peek() {
+      Some("\"") => {
+        perform Cursor.bump()
+        closed = true
+      },
+      Some(c) => {
+        buf = buf ++ c
+        perform Cursor.bump()
+      },
+      None => perform ParseErr.err("unterminated string"),
+    }
+  }
+  buf
+}
+
+fn parse_int_val() -> Int {
+  var raw = ""
+  match perform Cursor.peek() {
+    Some("-") => {
+      raw = "-"
+      perform Cursor.bump()
+    },
+    _ => (),
+  }
+  var reading = true
+  while reading {
+    match perform Cursor.peek() {
+      Some(c) if is_digit(c) => {
+        raw = raw ++ c
+        perform Cursor.bump()
+      },
+      _ => { reading = false },
+    }
+  }
+  match parse_int(raw) {
+    Some(n) => n,
+    None => perform ParseErr.err("invalid integer '{raw}'"),
+  }
+}
+
+fn parse_word(word: String) -> () {
+  for ch in chars(word) {
+    match perform Cursor.peek() {
+      Some(c) if c == ch => perform Cursor.bump(),
+      _ => perform ParseErr.err("expected '{word}' at {perform Cursor.pos()}"),
+    }
+  }
+}
+
+fn parse_array() -> Json {
+  expect_char("[")
+  skip_ws()
+  var items: List[Json] = []
+  match perform Cursor.peek() {
+    Some("]") => {
+      perform Cursor.bump()
+      JArr(items)
+    },
+    _ => {
+      var more = true
+      while more {
+        items = push(items, parse_value())
+        skip_ws()
+        match perform Cursor.peek() {
+          Some(",") => perform Cursor.bump(),
+          Some("]") => {
+            perform Cursor.bump()
+            more = false
+          },
+          _ => perform ParseErr.err("expected ',' or ']' at {perform Cursor.pos()}"),
+        }
+      }
+      JArr(items)
+    },
+  }
+}
+
+fn parse_object() -> Json {
+  expect_char("\{")
+  skip_ws()
+  var entries: List[(String, Json)] = []
+  match perform Cursor.peek() {
+    Some("}") => {
+      perform Cursor.bump()
+      JObj(entries)
+    },
+    _ => {
+      var more = true
+      while more {
+        skip_ws()
+        let k = parse_string()
+        expect_char(":")
+        let v = parse_value()
+        entries = push(entries, (k, v))
+        skip_ws()
+        match perform Cursor.peek() {
+          Some(",") => perform Cursor.bump(),
+          Some("}") => {
+            perform Cursor.bump()
+            more = false
+          },
+          _ => perform ParseErr.err("expected ',' or '}' at {perform Cursor.pos()}"),
+        }
+      }
+      JObj(entries)
+    },
+  }
+}
+
+fn parse_value() -> Json {
+  skip_ws()
+  match perform Cursor.peek() {
+    Some("\{") => parse_object(),
+    Some("[") => parse_array(),
+    Some("\"") => JStr(parse_string()),
+    Some("t") => { parse_word("true"); JBool(true) },
+    Some("f") => { parse_word("false"); JBool(false) },
+    Some("n") => { parse_word("null"); JNull },
+    Some(c) if c == "-" || is_digit(c) => JInt(parse_int_val()),
+    Some(c) => perform ParseErr.err("unexpected char '{c}' at {perform Cursor.pos()}"),
+    None => perform ParseErr.err("unexpected EOF"),
+  }
+}
+
+fn parse_json(src: String) -> Result[Json, String] {
+  let cs = chars(src)
+  let n = len(cs)
+  var idx = 0
+  handle {
+    handle {
+      let val = parse_value()
+      skip_ws()
+      if idx < n {
+        perform ParseErr.err("trailing input at {idx}")
+      }
+      Ok(val)
+    } {
+      Cursor.peek() => resume(if idx < n { Some(list_get(cs, idx)) } else { None }),
+      Cursor.bump() => { idx = idx + 1; resume(()) },
+      Cursor.pos() => resume(idx),
+    }
+  } {
+    ParseErr.err(msg) => Err(msg),
+  }
+}
+
+fn format_json(j: Json) -> String = match j {
+  JNull => "null",
+  JBool(b) => show(b),
+  JInt(n) => show(n),
+  JStr(s) => "\"{s}\"",
+  JArr(xs) => "[" ++ join(map(xs, format_json), ", ") ++ "]",
+  JObj(kvs) => {
+    let parts = map(kvs, fn(kv) {
+      let (k, v) = kv
+      "\"{k}\": {format_json(v)}"
+    })
+    "\{" ++ join(parts, ", ") ++ "}"
+  },
+}
+
+let input = "\{\"lang\": \"forge\", \"year\": 2026, \"cool\": true, \"tags\": [\"effects\", \"pipes\"], \"extra\": null}"
+match parse_json(input) {
+  Ok(doc) => print("parsed: {format_json(doc)}"),
+  Err(e) => print("error: {e}"),
+}
+
+let broken = "\{\"a\": [1, 2}"
+match parse_json(broken) {
+  Ok(_) => print("unexpected ok"),
+  Err(e) => print("bad input caught: {e}"),
+}

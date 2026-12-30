@@ -1,0 +1,38 @@
+// Mini Data-Pipeline Report: records, pipelines (|>), grouping, and sorting
+
+type Sale = { region: String, item: String, qty: Int, price: Int }
+type RegionSummary = { region: String, orders: Int, revenue: Int }
+
+let sales = [
+  Sale { region: "APAC", item: "Widget", qty: 4, price: 25 },
+  Sale { region: "EMEA", item: "Gadget", qty: 2, price: 60 },
+  Sale { region: "APAC", item: "Gadget", qty: 3, price: 60 },
+  Sale { region: "AMER", item: "Widget", qty: 10, price: 25 },
+  Sale { region: "EMEA", item: "Widget", qty: 5, price: 25 },
+  Sale { region: "APAC", item: "Sensor", qty: 1, price: 15 },
+]
+
+fn sale_revenue(s: Sale) -> Int = s.qty * s.price
+
+// Filter out tiny orders (< $20), aggregate revenue & order count by region
+let by_region = sales
+  |> filter(fn(s) => sale_revenue(s) >= 20)
+  |> fold(map_empty(), fn(acc, s) {
+    let cur = unwrap_or(
+      map_get(acc, s.region),
+      RegionSummary { region: s.region, orders: 0, revenue: 0 },
+    )
+    let updated = { cur with orders: cur.orders + 1, revenue: cur.revenue + sale_revenue(s) }
+    map_insert(acc, s.region, updated)
+  })
+
+let ranked = map_values(by_region)
+  |> sort_by(fn(r) => -r.revenue)
+
+let grand_total = ranked |> map(fn(r) => r.revenue) |> sum
+
+print("=== Regional Sales Report ===")
+for r in ranked {
+  print("{r.region}: {r.orders} orders, revenue={r.revenue}")
+}
+print("TOTAL REVENUE: {grand_total}")

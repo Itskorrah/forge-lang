@@ -1,0 +1,18 @@
+// Benchmark 06: String building, interpolation, splitting, joining, and replacing
+// @max-steps: 5000000
+// @max-heap: 5000000
+
+fn string_bench(n: Int) -> Int {
+  var parts: List[String] = []
+  var i = 0
+  while i < n {
+    parts = push(parts, "item-{i}")
+    i = i + 1
+  }
+  let joined = join(parts, ",")
+  let replaced = replace(joined, "item-", "v:")
+  let split_back = split(replaced, ",")
+  str_len(replaced) + len(split_back)
+}
+
+print(string_bench(400))

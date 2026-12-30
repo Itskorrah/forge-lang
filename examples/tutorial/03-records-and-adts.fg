@@ -1,0 +1,32 @@
+// ============================================================================
+// Tutorial 03: Shaping Data with Nominal Records and ADTs
+// ============================================================================
+// FORGE gives you two clean ways to model domain data:
+//   1. Nominal Records (`type Point = { x: Float, y: Float }`) — named product types.
+//   2. Algebraic Data Types (`type Shape = | Circle(Float) | ...`) — sum types.
+
+type Point = { x: Float, y: Float }
+
+let p1 = Point { x: 1.0, y: 2.0 }
+// Functional update creates a NEW record with selected fields changed.
+// `p1` itself is never mutated!
+let p2 = { p1 with x: 10.0 }
+
+print("p1 = {p1}")
+print("p2 = {p2}")
+
+// Generic ADTs let you build reusable containers.
+type Shape =
+  | Circle(Float)
+  | Rect(Float, Float)
+  | Empty
+
+fn area(s: Shape) -> Float = match s {
+  Circle(r) => 3.0 * r * r,
+  Rect(w, h) => w * h,
+  Empty => 0.0,
+}
+
+print("circle area: {area(Circle(3.0))}")
+print("rect area:   {area(Rect(4.0, 5.0))}")
+print("empty area:  {area(Empty)}")

@@ -1,0 +1,55 @@
+// Error Handling with Algebraic Effects: Fail-Fast vs Collect-All!
+// Because handlers decide WHETHER to resume, the EXACT SAME validation function
+// can either abort on the first error OR resume to accumulate every error!
+
+type Signup = { username: String, age: Int, email: String }
+
+effect Validate {
+  issue(String) -> ()
+}
+
+fn check_signup(s: Signup) -> String {
+  if str_len(s.username) < 3 {
+    perform Validate.issue("username too short")
+  }
+  if s.age < 13 {
+    perform Validate.issue("must be at least 13")
+  }
+  if !str_contains(s.email, "@") {
+    perform Validate.issue("email missing '@'")
+  }
+  "accepted:{s.username}"
+}
+
+// Handler 1: fail-fast (aborts without calling resume)
+fn run_fail_fast(s: Signup) -> Result[String, String] = handle {
+  Ok(check_signup(s))
+} {
+  Validate.issue(msg) => Err(msg),
+}
+
+// Handler 2: accumulate ALL errors by resuming!
+fn run_collect_all(s: Signup) -> Result[String, List[String]] {
+  var errs: List[String] = []
+  let res = handle check_signup(s) {
+    Validate.issue(msg) => {
+      errs = push(errs, msg)
+      resume(())
+    },
+  }
+  if len(errs) == 0 { Ok(res) } else { Err(errs) }
+}
+
+let bad = Signup { username: "jo", age: 10, email: "no-at-sign" }
+let good = Signup { username: "ada", age: 28, email: "ada@forge.dev" }
+
+print("fail-fast (bad):   {run_fail_fast(bad)}")
+print("collect-all (bad): {run_collect_all(bad)}")
+print("collect-all (good): {run_collect_all(good)}")
+
+// Built-in try/catch sugar handles the Fail effect
+let recovered = try {
+  fail("disk full")
+  "ok"
+} catch msg => "recovered from: {msg}"
+print(recovered)

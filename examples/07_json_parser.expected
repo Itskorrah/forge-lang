@@ -1,0 +1,2 @@
+parsed: {"lang": "forge", "year": 2026, "cool": true, "tags": ["effects", "pipes"], "extra": null}
+bad input caught: expected ',' or ']' at 11

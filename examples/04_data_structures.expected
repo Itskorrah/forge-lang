@@ -1,0 +1,5 @@
+in-order: [1, 2, 3, 5, 7, 8, 9]
+has 7: true, has 4: false
+unique words: 8
+count('be') = 3
+count('to') = 3

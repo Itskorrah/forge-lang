@@ -1,0 +1,26 @@
+// Benchmark 04: Collection processing pipelines and persistent Map operations
+// @max-steps: 5000000
+// @max-heap: 5000000
+
+let total = range(1, 501)
+  |> map(fn(x) => x * x + 1)
+  |> filter(fn(x) => x % 3 != 0)
+  |> fold(0, fn(acc, x) => (acc + x) % 1000000007)
+
+fn map_churn(n: Int) -> Int {
+  var m: Map[Int, Int] = map_empty()
+  var i = 0
+  while i < n {
+    m = map_insert(m, i, i * 2)
+    i = i + 1
+  }
+  var s = 0
+  var j = 0
+  while j < n {
+    s = s + unwrap_or(map_get(m, j), 0)
+    j = j + 1
+  }
+  s
+}
+
+print(total + map_churn(200))

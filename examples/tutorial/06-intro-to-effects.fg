@@ -1,0 +1,29 @@
+// ============================================================================
+// Tutorial 06: "Effects are Visible" — Your First Algebraic Effect
+// ============================================================================
+// In FORGE, side effects are NOT hidden magic. You declare an `effect` with
+// typed operations, `perform` those operations inside functions, and wrap
+// calls in a `handle` block that interprets them!
+
+effect Ask {
+  ask(String) -> Int
+}
+
+fn compute_total() -> Int {
+  let price = perform Ask.ask("unit price")
+  let qty = perform Ask.ask("quantity")
+  price * qty
+}
+
+// Notice how `resume(value)` sends a reply back into `compute_total()` right
+// where `perform` paused! The optional `return(v)` transforms the final value.
+let invoice = handle compute_total() {
+  Ask.ask(prompt) => {
+    let reply = if prompt == "unit price" { 15 } else { 4 }
+    print("answered '{prompt}' with {reply}")
+    resume(reply)
+  },
+  return(total) => "Invoice total = ${total}",
+}
+
+print(invoice)

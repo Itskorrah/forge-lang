@@ -1,0 +1,30 @@
+// ============================================================================
+// Tutorial 04: Exhaustive Pattern Matching and Guards
+// ============================================================================
+// `match` inspects values structurally. The type checker checks exhaustiveness,
+// so if you forget a case, FORGE catches it before your code ever runs!
+
+type Packet =
+  | Ping(Int)
+  | Data(String, List[Int])
+  | Close
+
+fn describe(pkt: Packet) -> String = match pkt {
+  Ping(ms) if ms < 50 => "fast ping ({ms}ms)",
+  Ping(ms) => "slow ping ({ms}ms)",
+  Data(tag, []) => "empty payload for {tag}",
+  Data(tag, [first, ..rest]) => "{tag}: head={first}, remaining={len(rest)}",
+  Close => "connection closed",
+}
+
+let samples = [
+  Ping(12),
+  Ping(180),
+  Data("metrics", []),
+  Data("metrics", [10, 20, 30]),
+  Close,
+]
+
+for p in samples {
+  print(describe(p))
+}

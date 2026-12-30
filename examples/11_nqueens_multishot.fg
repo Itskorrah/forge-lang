@@ -1,0 +1,67 @@
+// Backtracking N-Queens via a Multi-Shot Choose Effect!
+// Notice how solve_nqueens reads like straight-line code: it simply asks Choose
+// for a safe column on each row. The handler resumes the SAME continuation once
+// for every candidate column, automatically exploring the entire search tree.
+
+effect Choose {
+  pick(List[Int]) -> Int
+}
+
+fn is_safe(placed: List[Int], row: Int, col: Int) -> Bool {
+  var r = 0
+  var ok = true
+  while r < len(placed) && ok {
+    let c = list_get(placed, r)
+    if c == col || abs(c - col) == abs(r - row) {
+      ok = false
+    }
+    r = r + 1
+  }
+  ok
+}
+
+fn solve_nqueens(n: Int) -> List[Int] {
+  var placed: List[Int] = []
+  var row = 0
+  while row < n {
+    let cur_row = row
+    let cur_placed = placed
+    let candidates = range(0, n) |> filter(fn(col) => is_safe(cur_placed, cur_row, col))
+    let chosen = perform Choose.pick(candidates)
+    placed = push(placed, chosen)
+    row = row + 1
+  }
+  placed
+}
+
+fn all_solutions(n: Int) -> List[List[Int]] = handle solve_nqueens(n) {
+  Choose.pick(choices) => {
+    var results: List[List[Int]] = []
+    for c in choices {
+      results = results ++ resume(c)
+    }
+    results
+  },
+  return(board) => [board],
+}
+
+fn render_board(board: List[Int]) -> String {
+  let n = len(board)
+  let rows = map(board, fn(qcol) {
+    range(0, n)
+      |> map(fn(c) => if c == qcol { "Q" } else { "." })
+      |> join(" ")
+  })
+  join(rows, "\n")
+}
+
+let sols4 = all_solutions(4)
+print("4-Queens solutions: {len(sols4)}")
+for (idx, sol) in enumerate(sols4) {
+  print("Solution #{idx + 1}: {sol}")
+  print(render_board(sol))
+}
+
+let sols6 = all_solutions(6)
+print("6-Queens solutions: {len(sols6)}")
+print("First 6-Queens: {list_get(sols6, 0)}")

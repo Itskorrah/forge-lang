@@ -1,0 +1,52 @@
+// Benchmark 08: Effect-heavy perform/resume throughput (single-shot State + multi-shot Choose)
+// @max-steps: 5000000
+// @max-heap: 5000000
+
+effect State {
+  get() -> Int
+  put(Int) -> ()
+}
+
+fn state_loop(n: Int) -> Int {
+  var i = 0
+  while i < n {
+    let cur = perform State.get()
+    perform State.put(cur + 1)
+    i = i + 1
+  }
+  perform State.get()
+}
+
+fn run_state_bench(n: Int) -> Int {
+  var st = 0
+  handle state_loop(n) {
+    State.get() => resume(st),
+    State.put(v) => {
+      st = v
+      resume(())
+    },
+  }
+}
+
+effect Choose {
+  flip() -> Bool
+}
+
+fn count_bits(depth: Int) -> Int {
+  if depth == 0 {
+    1
+  } else {
+    let b = perform Choose.flip()
+    let extra = if b { 1 } else { 0 }
+    count_bits(depth - 1) + extra
+  }
+}
+
+fn run_multishot_bench(depth: Int) -> Int = handle count_bits(depth) {
+  Choose.flip() => resume(true) + resume(false),
+}
+
+let s = run_state_bench(1500)
+let m = run_multishot_bench(8)
+print(s)
+print(m)

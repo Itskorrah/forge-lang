@@ -1,0 +1,38 @@
+// ============================================================================
+// Tutorial 02: Functions, Lambdas, and Pipelines (|>)
+// ============================================================================
+// Functions can have a concise expression body (`= expr`) or a block body
+// (`{ ... }`, where the last expression is the return value).
+
+fn square(x: Int) -> Int = x * x
+
+fn clamp(x: Int, lo: Int, hi: Int) -> Int {
+  if x < lo {
+    lo
+  } else if x > hi {
+    hi
+  } else {
+    x
+  }
+}
+
+// Anonymous functions (lambdas) use `fn(params) => expr`.
+let add_ten = fn(x) => x + 10
+
+// Pipelines (`|>`) pass the left value as the FIRST argument to the right call:
+//   x |> f       means  f(x)
+//   x |> f(a, b) means  f(x, a, b)
+let result = 4
+  |> square
+  |> add_ten
+  |> clamp(0, 20)
+
+print("pipeline result: {result}")
+
+// Pipelines shine on collections!
+let sum_even_squares = range(1, 11)
+  |> filter(fn(n) => n % 2 == 0)
+  |> map(square)
+  |> sum
+
+print("sum of even squares 1..10: {sum_even_squares}")

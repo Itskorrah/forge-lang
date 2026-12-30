@@ -1,0 +1,82 @@
+// Generators and Lazy Streams via a Yield Algebraic Effect
+// An infinite producer simply performs Yield.emit(v); a consumer handler like
+// take_gen(k) stops calling resume() once k items arrive!
+
+effect Yield {
+  emit(Int) -> ()
+}
+
+fn gen_fib() -> () {
+  var a = 0
+  var b = 1
+  while true {
+    perform Yield.emit(a)
+    let next = a + b
+    a = b
+    b = next
+  }
+}
+
+fn is_prime(n: Int) -> Bool {
+  if n < 2 {
+    false
+  } else {
+    var d = 2
+    var ok = true
+    while d * d <= n && ok {
+      if n % d == 0 { ok = false }
+      d = d + 1
+    }
+    ok
+  }
+}
+
+fn gen_primes() -> () {
+  var n = 2
+  while true {
+    if is_prime(n) {
+      perform Yield.emit(n)
+    }
+    n = n + 1
+  }
+}
+
+// Combinator: filter a Yield producer into another Yield producer
+fn filter_gen(pred: fn(Int) -> Bool, producer: fn() -> ()) -> () {
+  handle producer() {
+    Yield.emit(v) => {
+      if pred(v) {
+        perform Yield.emit(v)
+      }
+      resume(())
+    },
+  }
+}
+
+// Consumer: collect first k yielded values, then abort the infinite generator!
+fn take_gen(k: Int, producer: fn() -> ()) -> List[Int] {
+  var out: List[Int] = []
+  handle producer() {
+    Yield.emit(v) => {
+      if len(out) < k {
+        out = push(out, v)
+        if len(out) < k {
+          resume(())
+        } else {
+          ()
+        }
+      } else {
+        ()
+      }
+    },
+  }
+  out
+}
+
+let first_10_fib = take_gen(10, gen_fib)
+let first_6_even_fib = take_gen(6, fn() => filter_gen(fn(x) => x % 2 == 0, gen_fib))
+let first_10_primes = take_gen(10, gen_primes)
+
+print("first 10 fibs:      {first_10_fib}")
+print("first 6 even fibs:  {first_6_even_fib}")
+print("first 10 primes:    {first_10_primes}")

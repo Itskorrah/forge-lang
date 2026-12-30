@@ -1,0 +1,43 @@
+// Immutable Data Structures: Binary Search Tree (ADT) and Persistent Map
+
+type Bst =
+  | Empty
+  | Node(Int, Bst, Bst)
+
+fn bst_insert(tree: Bst, v: Int) -> Bst = match tree {
+  Empty => Node(v, Empty, Empty),
+  Node(k, l, r) if v < k => Node(k, bst_insert(l, v), r),
+  Node(k, l, r) if v > k => Node(k, l, bst_insert(r, v)),
+  Node(k, l, r) => Node(k, l, r),
+}
+
+fn bst_contains(tree: Bst, v: Int) -> Bool = match tree {
+  Empty => false,
+  Node(k, l, _) if v < k => bst_contains(l, v),
+  Node(k, _, r) if v > k => bst_contains(r, v),
+  Node(_, _, _) => true,
+}
+
+fn bst_inorder(tree: Bst) -> List[Int] = match tree {
+  Empty => [],
+  Node(k, l, r) => bst_inorder(l) ++ [k] ++ bst_inorder(r),
+}
+
+let tree = [5, 2, 8, 1, 3, 7, 9, 2]
+  |> fold(Empty, fn(t, x) => bst_insert(t, x))
+
+print("in-order: {bst_inorder(tree)}")
+print("has 7: {bst_contains(tree, 7)}, has 4: {bst_contains(tree, 4)}")
+
+// Word frequency counter using persistent Map[String, Int]
+let text = "to be or not to be that is the question to be"
+let counts = text
+  |> split(" ")
+  |> fold(map_empty(), fn(acc, word) {
+    let cur = unwrap_or(map_get(acc, word), 0)
+    map_insert(acc, word, cur + 1)
+  })
+
+print("unique words: {map_size(counts)}")
+print("count('be') = {unwrap_or(map_get(counts, "be"), 0)}")
+print("count('to') = {unwrap_or(map_get(counts, "to"), 0)}")

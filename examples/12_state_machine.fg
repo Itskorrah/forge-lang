@@ -1,0 +1,76 @@
+// Finite State Machine with Exhaustive ADTs and an Audit Effect
+
+type MachineState =
+  | Idle
+  | Credit(Int)
+  | Dispensed(String, Int)
+
+type Event =
+  | Coin(Int)
+  | Buy(String, Int)
+  | Refund
+
+effect Audit {
+  record(String) -> ()
+}
+
+fn step(state: MachineState, ev: Event) -> MachineState = match (state, ev) {
+  (Idle, Coin(amt)) => {
+    perform Audit.record("insert {amt}c -> Credit({amt})")
+    Credit(amt)
+  },
+  (Credit(bal), Coin(amt)) => {
+    let next = bal + amt
+    perform Audit.record("insert {amt}c -> Credit({next})")
+    Credit(next)
+  },
+  (Credit(bal), Buy(item, price)) if bal >= price => {
+    let change = bal - price
+    perform Audit.record("dispense {item}, change {change}c")
+    Dispensed(item, change)
+  },
+  (Credit(bal), Buy(item, price)) => {
+    perform Audit.record("insufficient funds for {item} (need {price}c, have {bal}c)")
+    Credit(bal)
+  },
+  (Credit(bal), Refund) => {
+    perform Audit.record("refund {bal}c -> Idle")
+    Idle
+  },
+  (Dispensed(_, _), Coin(amt)) => {
+    perform Audit.record("new session: insert {amt}c -> Credit({amt})")
+    Credit(amt)
+  },
+  (s, _) => {
+    perform Audit.record("ignored event in state {s}")
+    s
+  },
+}
+
+let events = [
+  Coin(50),
+  Buy("espresso", 125),
+  Coin(100),
+  Buy("espresso", 125),
+  Coin(25),
+  Refund,
+]
+
+fn run_machine(evs: List[Event]) -> (MachineState, List[String]) {
+  var logs: List[String] = []
+  let final_state = handle {
+    fold(evs, Idle, step)
+  } {
+    Audit.record(entry) => {
+      logs = push(logs, entry)
+      resume(())
+    },
+  }
+  (final_state, logs)
+}
+
+let (final_state, logs) = run_machine(events)
+for (i, line) in enumerate(logs) {
+  print("{i + 1}. {line}")
+}
+print("Final state: {final_state}")
